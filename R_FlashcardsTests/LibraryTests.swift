@@ -163,10 +163,10 @@ struct LibraryFilterTests {
         func text(_ due: Date) -> String {
             EntryStatusLabel(status: .ready, isPronunciationUnverified: false, due: due, now: now, calendar: calendar).text
         }
-        #expect(text(at(9, 8)) == "今天")   // 已过期
-        #expect(text(at(11, 23)) == "今天")
-        #expect(text(at(12, 1)) == "1 天")
-        #expect(text(at(14, 9)) == "3 天")
+        #expect(text(at(9, 8)) == String(localized: "Today"))   // 已过期
+        #expect(text(at(11, 23)) == String(localized: "Today"))
+        #expect(text(at(12, 1)) == String(localized: "\(1) days"))
+        #expect(text(at(14, 9)) == String(localized: "\(3) days"))
     }
 
     @Test func statusLabelPriority() {
@@ -183,8 +183,9 @@ struct LibraryFilterTests {
         let layout = AppConfig.Layout.self
         let short = LibraryFitWidth.Row(lemma: "da", language: "IT", status: .due(days: 3))
         let long = LibraryFitWidth.Row(lemma: "serendipity", language: "EN", status: .due(days: 12))
-        // serendipity(110) + 8 + EN(20) + 8 + "12 天"(40) + 留白
-        let expected = 110 + layout.groupSpacing + 20 + layout.groupSpacing + 40 + layout.libraryRowChrome
+        // serendipity(110) + 8 + EN(20) + 8 + 状态标签（文字随界面语言变化）+ 留白
+        let label = measure(EntryStatusLabel.due(days: 12).text, .caption)
+        let expected = 110 + layout.groupSpacing + 20 + layout.groupSpacing + label + layout.libraryRowChrome
         #expect(LibraryFitWidth.width(rows: [short, long], measure: measure) == expected)
         #expect(LibraryFitWidth.width(rows: [short], measure: measure) == layout.libraryListMinWidth)
         let huge = LibraryFitWidth.Row(lemma: String(repeating: "x", count: 100), language: "EN", status: .failed)

@@ -218,8 +218,8 @@ struct GenerationClientTests {
 
     @Test func refusalAndIncompleteGiveClearErrors() throws {
         let refusal = try JSONSerialization.data(withJSONObject: ["output": [["type": "message", "content": [["type": "refusal", "refusal": "no"]]]]])
-        #expect(throws: LLMError.invalidResponse("模型拒绝回答：no")) { try OpenAIResponsesClient.decodeEntry(from: refusal) }
+        #expect(throws: LLMError.invalidResponse(String(localized: "the model refused to answer: \("no")"))) { try OpenAIResponsesClient.decodeEntry(from: refusal) }
         let incomplete = try JSONSerialization.data(withJSONObject: ["status": "incomplete", "incomplete_details": ["reason": "max_output_tokens"], "output": []])
-        #expect(throws: LLMError.invalidResponse("响应不完整（max_output_tokens）")) { try OpenAIResponsesClient.decodeEntry(from: incomplete) }
+        #expect(throws: LLMError.invalidResponse(String(localized: "the response is incomplete (\("max_output_tokens"))"))) { try OpenAIResponsesClient.decodeEntry(from: incomplete) }
     }
 }

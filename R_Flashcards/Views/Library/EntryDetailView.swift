@@ -30,13 +30,13 @@ struct EntryDetailView: View {
             if let content {
                 scheduleSection
                 pronunciationSection(content)
-                Section(appHeader: "释义") {
+                Section(appHeader: "Definitions") {
                     ForEach(content.senses, id: \.id) { sense in
                         VStack(alignment: .leading, spacing: AppConfig.Layout.stackSpacing) {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(sense.definition)
                                 if sense.matchesCapture {
-                                    Image(systemName: "quote.bubble").foregroundStyle(.tint).help("原句中的义项")
+                                    Image(systemName: "quote.bubble").foregroundStyle(.tint).help("The meaning used in your sentence")
                                 }
                             }
                             Text(sense.glossZh).foregroundStyle(.secondary)
@@ -49,7 +49,7 @@ struct EntryDetailView: View {
                         }
                     }
                 }
-                Section(appHeader: "例句") {
+                Section(appHeader: "Examples") {
                     ForEach(Array(content.examples.enumerated()), id: \.offset) { _, example in
                         VStack(alignment: .leading, spacing: AppConfig.Layout.stackSpacing) {
                             // 朗读按钮紧跟句尾
@@ -74,12 +74,12 @@ struct EntryDetailView: View {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 if content != nil {
-                    Button("编辑", systemImage: "pencil") { isEditing = true }
+                    Button("Edit", systemImage: "pencil") { isEditing = true }
                         .buttonStyle(.automatic) // 窗口工具栏保持系统样式
                 }
-                Button("重新生成", systemImage: "arrow.triangle.2.circlepath") { regenerate() }
+                Button("Regenerate", systemImage: "arrow.triangle.2.circlepath") { regenerate() }
                     .disabled(entry.generationStatus == .generating || entry.generationStatus == .pending)
-                    .help("重新生成（不会覆盖已锁定的字段）")
+                    .help("Regenerate (locked fields are kept)")
                     .buttonStyle(.automatic)
             }
         }
@@ -102,7 +102,7 @@ struct EntryDetailView: View {
                         Text(entry.language.displayName)
                         if let pos = content?.pos { Text(pos.rawValue) }
                         if entry.inputText.caseInsensitiveCompare(entry.lemma) != .orderedSame {
-                            Text("输入：\(entry.inputText)")
+                            Text("Input: \(entry.inputText)")
                         }
                     }
                 .appFont(.subheadline).foregroundStyle(.secondary)
@@ -118,13 +118,13 @@ struct EntryDetailView: View {
         return Section {
             if let us = p.ipaUS { LabeledContent("US", value: "/\(us)/") }
             if let uk = p.ipaUK { LabeledContent("UK", value: "/\(uk)/") }
-            if let syl = p.syllabification { LabeledContent("音节", value: syl) }
+            if let syl = p.syllabification { LabeledContent("Syllables", value: syl) }
         } header: {
             HStack {
-                Text("发音")
+                Text("Pronunciation")
                 Spacer()
                 if p.source == .llm {
-                    AppChip(text: "未校验", tone: .warning)
+                    AppChip(text: String(localized: "Unverified"), tone: .warning)
                 } else if let name = p.dictionaryName {
                     Text(name).lineLimit(1)
                 }
@@ -140,30 +140,30 @@ struct EntryDetailView: View {
         let italian = content.italian
         let morphology = content.morphology
         if english?.isPhrasalVerb == true || italian != nil || !morphology.variants.isEmpty || !morphology.notes.isBlank {
-            Section(appHeader: "词形") {
+            Section(appHeader: "Word Forms") {
                 if let english, english.isPhrasalVerb {
-                    LabeledContent("短语动词", value: "\(english.baseVerb) + \(english.particle)")
+                    LabeledContent("Phrasal Verb", value: "\(english.baseVerb) + \(english.particle)")
                 }
                 if let italian {
-                    if let gender = italian.gender { LabeledContent("阴阳性", value: gender == .masculine ? "阳性 m." : "阴性 f.") }
-                    if let number = italian.number { LabeledContent("数", value: number == .singular ? "单数" : "复数") }
-                    if let plural = italian.pluralForm { LabeledContent("复数形式", value: plural) }
+                    if let gender = italian.gender { LabeledContent("Gender", value: gender == .masculine ? String(localized: "Masculine (m.)") : String(localized: "Feminine (f.)")) }
+                    if let number = italian.number { LabeledContent("Number", value: number == .singular ? String(localized: "Singular") : String(localized: "Plural")) }
+                    if let plural = italian.pluralForm { LabeledContent("Plural Form", value: plural) }
                     if let notes = italian.verbNotes { Text(notes).appFont(.callout) }
                 }
-                if !morphology.variants.isEmpty { LabeledContent("变体", value: morphology.variants.joined(separator: ", ")) }
+                if !morphology.variants.isEmpty { LabeledContent("Variants", value: morphology.variants.joined(separator: ", ")) }
                 if !morphology.notes.isBlank { Text(morphology.notes).appFont(.callout).foregroundStyle(.secondary) }
             }
         }
     }
 
     private var statusSection: some View {
-        Section(appHeader: "状态") {
+        Section(appHeader: "Status") {
             switch entry.generationStatus {
             case .pending, .generating:
-                Label("生成中…", systemImage: "hourglass")
+                Label("Generating…", systemImage: "hourglass")
             case .failed:
-                Label(entry.generationError ?? "生成失败", systemImage: "exclamationmark.triangle").foregroundStyle(Color.dangerText)
-                Button("重试") { services.generation.retry(entry.id) }
+                Label(entry.generationError ?? String(localized: "Generation failed"), systemImage: "exclamationmark.triangle").foregroundStyle(Color.dangerText)
+                Button("Retry") { services.generation.retry(entry.id) }
             case .ready:
                 EmptyView()
             }
@@ -174,7 +174,7 @@ struct EntryDetailView: View {
     private var capturesSection: some View {
         let captures = entry.captures.sorted { $0.capturedAt > $1.capturedAt }
         if !captures.isEmpty {
-            Section(appHeader: "原句与来源") {
+            Section(appHeader: "Sentence and Source") {
                 ForEach(Array(captures.enumerated()), id: \.offset) { _, capture in
                     VStack(alignment: .leading, spacing: AppConfig.Layout.stackSpacing) {
                         if let sentence = capture.sentence, !sentence.isBlank {
@@ -206,16 +206,16 @@ struct EntryDetailView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: AppConfig.Layout.statTileMinWidth),
                                          spacing: AppConfig.Layout.groupSpacing)],
                       alignment: .leading, spacing: AppConfig.Layout.groupSpacing) {
-                statTile("下次复习", days == 0 ? "今天" : "\(days) 天后")
+                statTile("Next Review", days == 0 ? String(localized: "Today") : String(localized: "In \(days) days"))
                     .help(s.due.formatted(.dateTime.year().month().day().hour().minute()))
-                statTile("已复习", "\(s.reps) 次")
-                statTile("遗忘", "\(s.lapses) 次")
-                statTile("稳定度", s.stability.formatted(.number.precision(.fractionLength(1))) + " 天")
+                statTile("Reviewed", String(localized: "\(s.reps) times"))
+                statTile("Forgotten", String(localized: "\(s.lapses) times"))
+                statTile("Stability", String(localized: "\(s.stability.formatted(.number.precision(.fractionLength(1)))) days"))
             }
         }
     }
 
-    private func statTile(_ title: String, _ value: String) -> some View {
+    private func statTile(_ title: LocalizedStringKey, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: AppConfig.Layout.lineSpacing) {
             Text(title).appFont(.caption).foregroundStyle(.secondary)
             Text(value).appFont(.headline, monospacedDigit: true)
@@ -238,7 +238,7 @@ struct EntryDetailView: View {
 /// 词条已被删除时的占位
 struct DeletedEntryView: View {
     var body: some View {
-        AppEmptyState(title: "词条已删除", systemImage: "trash", description: "这个词条已在本机或另一台设备上删除。")
+        AppEmptyState(title: "Entry Deleted", systemImage: "trash", description: "This entry was deleted on this device or another one.")
             .appScreen()
     }
 }
@@ -246,13 +246,13 @@ struct DeletedEntryView: View {
 extension SourceType {
     var displayName: String {
         switch self {
-        case .manual: "手动"
-        case .web: "网页"
+        case .manual: String(localized: "Manual")
+        case .web: String(localized: "Web")
         case .pdf: "PDF"
-        case .shareSheet: "共享"
-        case .service: "服务菜单"
-        case .intent: "快捷指令"
-        case .realtimeInterpreter: "实时翻译"
+        case .shareSheet: String(localized: "Share Sheet")
+        case .service: String(localized: "Services Menu")
+        case .intent: String(localized: "Shortcuts")
+        case .realtimeInterpreter: String(localized: "Live Translation")
         }
     }
 }

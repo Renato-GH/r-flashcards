@@ -19,7 +19,7 @@ nonisolated enum GenerationBuildError: Error, Equatable, Sendable, CustomStringC
     case emptyLemma
     var description: String {
         switch self {
-        case .emptyLemma: "模型返回的 lemma 为空"
+        case .emptyLemma: String(localized: "The model returned an empty lemma")
         }
     }
 }

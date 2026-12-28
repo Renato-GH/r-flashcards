@@ -11,14 +11,14 @@ import Foundation
 
 struct AddWordIntent: AppIntent {
     static let title: LocalizedStringResource = "Add to R-Flashcards"
-    static let description = IntentDescription("把一个词（可带原句）加入 R-Flashcards，后台生成词条。")
+    static let description = IntentDescription("Adds a word, with its sentence if you like, to R-Flashcards and creates the entry in the background.")
     /// 只做「接收 → 入库 → 返回」，不打开 App
     static let openAppWhenRun = false
 
-    @Parameter(title: "词或短语")
+    @Parameter(title: "Word or Phrase")
     var text: String
 
-    @Parameter(title: "原句")
+    @Parameter(title: "Original Sentence")
     var context: String?
 
     static var parameterSummary: some ParameterSummary {
@@ -53,8 +53,8 @@ struct AddWordIntent: AppIntent {
 nonisolated enum CaptureMessages {
     static func message(for result: CaptureResult, text: String) -> String {
         switch result {
-        case .created: "已加入 R-Flashcards：\(text)"
-        case .merged: "已存在，已追加原句：\(text)"
+        case .created: String(localized: "Added to R-Flashcards: \(text)")
+        case .merged: String(localized: "Already there. Sentence added: \(text)")
         }
     }
 }
@@ -66,8 +66,6 @@ struct RFlashcardsShortcuts: AppShortcutsProvider {
             phrases: [
                 "Add to \(.applicationName)",
                 "Add a word to \(.applicationName)",
-                "添加到 \(.applicationName)",
-                "加入 \(.applicationName)",
             ],
             shortTitle: "Add to R-Flashcards",
             systemImageName: "text.badge.plus"

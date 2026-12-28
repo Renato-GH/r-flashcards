@@ -17,8 +17,8 @@ nonisolated enum ReviewError: Error, Equatable, CustomStringConvertible {
 
     var description: String {
         switch self {
-        case .entryNotReady: "词条尚未生成完成，不能复习"
-        case .entryDeleted: "词条已被删除"
+        case .entryNotReady: String(localized: "This entry isn’t ready to review yet")
+        case .entryDeleted: String(localized: "This entry was deleted")
         }
     }
 }

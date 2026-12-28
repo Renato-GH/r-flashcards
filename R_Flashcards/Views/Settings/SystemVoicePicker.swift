@@ -15,15 +15,15 @@ struct SystemVoicePicker: View {
     @State private var personalVoiceStatus = SystemSpeechEngine.personalVoiceAuthorizationStatus
 
     var body: some View {
-        AppPicker("音色", selection: $voiceID, current: currentTitle) {
-            Text("自动（最佳可用）").tag("")
+        AppPicker("Voice", selection: $voiceID, current: currentTitle) {
+            Text("Automatic (best available)").tag("")
             ForEach(voices) { voice in
                 Text(Self.label(voice)).tag(voice.id)
             }
         }
         .task { voices = SystemSpeechEngine.voices(for: language) }
         if language == .en && personalVoiceStatus != .authorized {
-            Button("允许使用 Personal Voice") {
+            Button("Allow Personal Voice") {
                 Task {
                     personalVoiceStatus = await SystemSpeechEngine.requestPersonalVoiceAuthorization()
                     voices = SystemSpeechEngine.voices(for: language)
@@ -34,16 +34,16 @@ struct SystemVoicePicker: View {
     }
 
     private var currentTitle: String {
-        guard !voiceID.isEmpty else { return "自动（最佳可用）" }
+        guard !voiceID.isEmpty else { return String(localized: "Automatic (best available)") }
         return voices.first { $0.id == voiceID }.map(Self.label) ?? voiceID
     }
 
     private static func label(_ v: SystemVoiceInfo) -> String {
-        if v.isPersonalVoice { return "\(v.name)（Personal Voice）" }
+        if v.isPersonalVoice { return String(localized: "\(v.name) (Personal Voice)") }
         switch v.quality {
-        case .premium: return "\(v.name)（Premium，\(v.language)）"
-        case .enhanced: return "\(v.name)（Enhanced，\(v.language)）"
-        case .default: return "\(v.name)（\(v.language)）"
+        case .premium: return String(localized: "\(v.name) (Premium, \(v.language))")
+        case .enhanced: return String(localized: "\(v.name) (Enhanced, \(v.language))")
+        case .default: return String(localized: "\(v.name) (\(v.language))")
         }
     }
 }

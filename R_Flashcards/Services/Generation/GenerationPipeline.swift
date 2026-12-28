@@ -57,7 +57,7 @@ nonisolated enum GenerationPipeline {
             do {
                 return try await attempt(client: client, request: request, provider: provider, now: now(), merging: existing)
             } catch {
-                messages.append("\(provider.displayName)：\(describe(error))")
+                messages.append(String(localized: "\(provider.displayName): \(describe(error))"))
             }
         }
         throw GenerationFailure(messages: messages)
@@ -67,15 +67,15 @@ nonisolated enum GenerationPipeline {
         switch error {
         case let e as LLMError:
             switch e {
-            case .missingAPIKey: "未设置 API Key"
-            case .keychainUnavailable(let m): "无法读取 API Key（\(m)）"
-            case .network(let m): "网络错误（\(m)）"
-            case .http(let status, let body): "HTTP \(status)\(body.isBlank ? "" : "：\(body)")"
-            case .timeout: "请求超时"
-            case .invalidResponse(let m): "响应无效（\(m)）"
-            case .noProviderAvailable: "没有可用的提供方"
+            case .missingAPIKey: String(localized: "API key not set")
+            case .keychainUnavailable(let m): String(localized: "Couldn’t read the API key (\(m))")
+            case .network(let m): String(localized: "Network error (\(m))")
+            case .http(let status, let body): "HTTP \(status)\(body.isBlank ? "" : String(localized: ": \(body)"))"
+            case .timeout: String(localized: "The request timed out")
+            case .invalidResponse(let m): String(localized: "Invalid response (\(m))")
+            case .noProviderAvailable: String(localized: "No provider available")
             }
-        case let e as ContentValidationError: "校验失败：\(e.description)"
+        case let e as ContentValidationError: String(localized: "Checks failed: \(e.description)")
         case let e as GenerationBuildError: e.description
         default: error.localizedDescription
         }
@@ -85,5 +85,5 @@ nonisolated enum GenerationPipeline {
 /// 所有提供方都失败
 nonisolated struct GenerationFailure: Error, Sendable, Equatable, CustomStringConvertible {
     var messages: [String]
-    var description: String { messages.joined(separator: "；") }
+    var description: String { messages.joined(separator: String(localized: "; ")) }
 }

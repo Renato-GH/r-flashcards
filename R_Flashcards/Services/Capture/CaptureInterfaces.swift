@@ -28,9 +28,9 @@ nonisolated enum CaptureError: LocalizedError, CustomLocalizedStringResourceConv
 
     var errorDescription: String? {
         switch self {
-        case .emptyInput: "没有可添加的文字"
-        case .inputTooLong: "文字太长（最多 \(AppConfig.Capture.maxInputLength) 个字符），请只选一个词或短语"
-        case .sentenceTooLong: "原句太长（最多 \(AppConfig.Capture.maxSentenceLength) 个字符）"
+        case .emptyInput: String(localized: "There is no text to add")
+        case .inputTooLong: String(localized: "The text is too long (up to \(AppConfig.Capture.maxInputLength) characters). Select just one word or phrase")
+        case .sentenceTooLong: String(localized: "The sentence is too long (up to \(String(AppConfig.Capture.maxSentenceLength)) characters)")
         }
     }
 

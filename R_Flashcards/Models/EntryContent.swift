@@ -100,14 +100,14 @@ nonisolated enum ContentValidationError: Error, Equatable, Sendable, CustomStrin
 
     var description: String {
         switch self {
-        case .noSenses: "缺少释义"
-        case .emptySense(let i): "第 \(i + 1) 条释义为空"
-        case .noExamples: "缺少例句"
-        case .emptyExample(let i): "第 \(i + 1) 条例句为空"
-        case .missingEnglishIPA: "缺少英语音标（US / UK）"
-        case .missingItalianGender: "意大利语名词缺少阴阳性"
-        case .missingPhrasalVerbParts: "短语动词缺少 base verb / particle"
-        case .missingProvenance: "缺少生成来源信息"
+        case .noSenses: String(localized: "Definition missing")
+        case .emptySense(let i): String(localized: "Definition \(i + 1) is empty")
+        case .noExamples: String(localized: "Example missing")
+        case .emptyExample(let i): String(localized: "Example \(i + 1) is empty")
+        case .missingEnglishIPA: String(localized: "English pronunciation missing (US / UK)")
+        case .missingItalianGender: String(localized: "Gender missing for an Italian noun")
+        case .missingPhrasalVerbParts: String(localized: "Base verb or particle missing for a phrasal verb")
+        case .missingProvenance: String(localized: "Generation source missing")
         }
     }
 }

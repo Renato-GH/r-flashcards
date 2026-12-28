@@ -36,17 +36,17 @@ struct EntryListView: View {
     var body: some View {
         let filtered = filtered(entries)
         content(filtered)
-            .alert("操作失败", isPresented: Binding(isPresent: $errorMessage), presenting: errorMessage) { _ in
-                Button("好") { errorMessage = nil }
+            .alert("Something Went Wrong", isPresented: Binding(isPresent: $errorMessage), presenting: errorMessage) { _ in
+                Button("OK") { errorMessage = nil }
             } message: { Text($0) }
             // 确认框开着时条目可能已被同步删除：读属性前先检查 isAlive，否则会崩溃
-            .confirmationDialog("删除「\(pendingDelete.flatMap { $0.isAlive ? $0.lemma : nil } ?? "")」？",
+            .confirmationDialog("Delete “\(pendingDelete.flatMap { $0.isAlive ? $0.lemma : nil } ?? "")”?",
                                 isPresented: Binding(isPresent: $pendingDelete),
                                 titleVisibility: .visible, presenting: pendingDelete) { entry in
-                Button("删除", role: .destructive) { delete(entry) }
-                Button("取消", role: .cancel) {}
+                Button("Delete", role: .destructive) { delete(entry) }
+                Button("Cancel", role: .cancel) {}
             } message: { _ in
-                Text("复习记录会一起删除，并同步到所有设备。删除后不能恢复。")
+                Text("This also deletes its review history, on all your synced devices. You can’t undo it.")
             }
     }
 
@@ -72,10 +72,10 @@ struct EntryListView: View {
             } detail: {
                 detail
             }
-            .navigationTitle("词条库")
+            .navigationTitle("Library")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("添加", systemImage: "plus") { quickAdd?() }
+                    Button("Add", systemImage: "plus") { quickAdd?() }
                         .buttonStyle(.automatic) // 窗口工具栏保持系统样式
                 }
             }
@@ -98,10 +98,10 @@ struct EntryListView: View {
     private var searchField: some View {
         HStack(spacing: AppConfig.Layout.inlineSpacing) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("搜索词条", text: $searchText)
+            TextField("Search", text: $searchText)
                 .textFieldStyle(.plain)
             if !searchText.isEmpty {
-                Button("清除搜索", systemImage: "xmark.circle.fill") { searchText = "" }
+                Button("Clear Search", systemImage: "xmark.circle.fill") { searchText = "" }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
@@ -125,8 +125,8 @@ struct EntryListView: View {
                     }
                 }
                 .overlay(alignment: .bottomTrailing) { floatingAddButton }
-                .searchable(text: $searchText, prompt: "搜索词条")
-                .navigationTitle("词条库")
+                .searchable(text: $searchText, prompt: "Search")
+                .navigationTitle("Library")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) { filterMenu }
                 }
@@ -137,7 +137,7 @@ struct EntryListView: View {
 
     private var floatingAddButton: some View {
         Button { quickAdd?() } label: {
-            Label("添加", systemImage: "plus")
+            Label("Add", systemImage: "plus")
                 .labelStyle(.iconOnly)
                 .appFont(.title2)
                 .fontWeight(.semibold)
@@ -160,27 +160,27 @@ struct EntryListView: View {
                 EntryRow(entry: entry)
                     .tag(entry.id)
                     .swipeActions(edge: .trailing) {
-                        Button("删除", systemImage: "trash", role: .destructive) { pendingDelete = entry }
+                        Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = entry }
                     }
                     .swipeActions(edge: .leading) {
                         if entry.generationStatus == .failed {
-                            Button("重试", systemImage: "arrow.clockwise") { services.generation.retry(entry.id) }
+                            Button("Retry", systemImage: "arrow.clockwise") { services.generation.retry(entry.id) }
                         }
                     }
                     .contextMenu {
                         if entry.generationStatus == .failed {
-                            Button("重试", systemImage: "arrow.clockwise") { services.generation.retry(entry.id) }
+                            Button("Retry", systemImage: "arrow.clockwise") { services.generation.retry(entry.id) }
                         }
-                        Button("删除", systemImage: "trash", role: .destructive) { pendingDelete = entry }
+                        Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = entry }
                     }
             }
         }
         .overlay {
             if entries.isEmpty {
-                AppEmptyState(title: "还没有词条", systemImage: "text.book.closed", description: Self.emptyHint)
+                AppEmptyState(title: "No Entries Yet", systemImage: "text.book.closed", description: Self.emptyHint)
             } else if filtered.isEmpty {
                 if searchText.isBlank {
-                    AppEmptyState(title: "没有符合条件的词条", systemImage: "line.3.horizontal.decrease", description: "换一个筛选试试")
+                    AppEmptyState(title: "No Matching Entries", systemImage: "line.3.horizontal.decrease", description: "Try another filter")
                 } else {
                     ContentUnavailableView.search(text: searchText)
                 }
@@ -192,23 +192,23 @@ struct EntryListView: View {
         if let id = selection, let entry = entries.first(where: { $0.id == id }) {
             EntryDetailView(entry: entry).appScreen()
         } else {
-            AppEmptyState(title: "选择一个词条", systemImage: "text.book.closed", description: "在列表中点选查看详情")
+            AppEmptyState(title: "Select an Entry", systemImage: "text.book.closed", description: "Choose one from the list to see its details")
         }
     }
 
     #if os(macOS)
-    private static let emptyHint = "点右上角的 + 添加一个词"
+    private static let emptyHint: LocalizedStringKey = "Click + at the top right to add a word"
     #else
-    private static let emptyHint = "点右下角的 + 添加一个词"
+    private static let emptyHint: LocalizedStringKey = "Tap + at the bottom right to add a word"
     #endif
 
     /// 筛选按钮：有筛选时图标变为实心强调色
     private var filterMenu: some View {
         Menu {
-            Picker("筛选", selection: $filter) {
+            Picker("Filter", selection: $filter) {
                 ForEach(LibraryFilter.allCases, id: \.self) { item in
                     if let subtitle = item.menuSubtitle {
-                        Text(item.title + "（\(subtitle)）").tag(item)
+                        Text("\(item.title) (\(subtitle))").tag(item)
                     } else {
                         Text(item.title).tag(item)
                     }
@@ -217,7 +217,7 @@ struct EntryListView: View {
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
-            Label("筛选", systemImage: filter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+            Label("Filter", systemImage: filter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                 .labelStyle(.iconOnly)
                 .foregroundStyle(filter == .all ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.appAccent))
                 .appFont(.title3)
@@ -226,7 +226,7 @@ struct EntryListView: View {
         .menuIndicator(.hidden)
         .buttonStyle(.plain)
         .fixedSize()
-        .help("筛选：\(filter.title)")
+        .help("Filter: \(filter.title)")
     }
 
     /// 当前筛选（非「全部」时显示，点一下清除），让人知道列表被筛过
@@ -244,7 +244,7 @@ struct EntryListView: View {
                 .background(Color.accentSoft, in: .capsule)
             }
             .buttonStyle(.plain)
-            .help("清除筛选")
+            .help("Clear Filter")
             .padding(.top, AppConfig.Layout.groupSpacing)
         }
     }
@@ -275,7 +275,7 @@ struct EntryRow: View {
                 } else if entry.generationStatus == .failed, let error = entry.generationError {
                     Text(error).appFont(.subheadline).foregroundStyle(Color.dangerText).lineLimit(1)
                 } else if entry.generationStatus != .ready {
-                    Text("生成中…").appFont(.subheadline).foregroundStyle(.secondary)
+                    Text("Generating…").appFont(.subheadline).foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 0)
@@ -309,10 +309,10 @@ struct EntryStatusChip: View {
 
     private func help(_ label: EntryStatusLabel) -> String {
         switch label {
-        case .failed: entry.generationError ?? "生成失败"
-        case .generating: "生成中"
-        case .unverified: "发音未经系统词典校验"
-        case .due: "下次复习"
+        case .failed: entry.generationError ?? String(localized: "Generation failed")
+        case .generating: String(localized: "Generating")
+        case .unverified: String(localized: "The pronunciation hasn’t been checked against the system dictionary")
+        case .due: String(localized: "Next Review")
         }
     }
 }

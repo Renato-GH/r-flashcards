@@ -74,7 +74,7 @@ nonisolated enum AppConfig {
     // MARK: 语音
 
     /// 词条内容与朗读旁显示的说明
-    static let aiContentNotice = "AI 生成的内容和发音可能出错"
+    static let aiContentNotice = String(localized: "AI-generated content and speech may contain mistakes")
 
     enum Speech {
         static let systemEngineID = "system"
@@ -190,8 +190,14 @@ nonisolated enum AppConfig {
         static let minimumFontSize: Double = 14
         static let maximumFontSize: Double = 28
         static let fontSizeStep: Double = 1
-        /// 界面文字是中文：相对时间等格式化统一用中文，不跟随系统语言
-        static let locale = Locale(identifier: "zh-Hans")
+        /// 日期、相对时间跟随界面语言（系统语言没有对应翻译时，界面和日期都用英文），日月顺序跟随地区
+        static let locale: Locale = {
+            var components = Locale.Components(locale: .current)
+            components.languageComponents = Locale.Language.Components(
+                identifier: Bundle.main.preferredLocalizations.first ?? "en"
+            )
+            return Locale(components: components)
+        }()
         #if os(macOS)
         static let defaultFontSize: Double = 16
         #else

@@ -122,11 +122,11 @@ nonisolated struct RealtimeSpeechEngine: SpeechEngine {
             if type.hasSuffix("audio.delta"), let delta = object["delta"] as? String, let chunk = Data(base64Encoded: delta) {
                 pcm.append(chunk)
             } else if type == "error" {
-                let message = (object["error"] as? [String: Any])?["message"] as? String ?? "未知错误"
+                let message = (object["error"] as? [String: Any])?["message"] as? String ?? String(localized: "unknown error")
                 throw SpeechError.service(message)
             } else if type == "response.done",
                       let status = (object["response"] as? [String: Any])?["status"] as? String, status != "completed" {
-                throw SpeechError.service("回应状态 \(status)")
+                throw SpeechError.service(String(localized: "response status \(status)"))
             }
         }
         return pcm

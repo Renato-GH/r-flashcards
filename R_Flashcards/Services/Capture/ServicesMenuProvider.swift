@@ -35,7 +35,7 @@ final class ServicesMenuProvider: NSObject {
 
     nonisolated static func errorMessage(_ error: any Error) -> String {
         if let error = error as? CaptureError { return error.localizedDescription }
-        return "添加到 R-Flashcards 失败：\(error.localizedDescription)"
+        return String(localized: "Couldn’t add to R-Flashcards: \(error.localizedDescription)")
     }
 }
 #endif

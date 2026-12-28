@@ -15,23 +15,23 @@ struct MainTabView: View {
     var body: some View {
         let quickAdd = QuickAddAction { isQuickAddPresented = true }
         TabView {
-            Tab("词条库", systemImage: "text.book.closed") {
+            Tab("Library", systemImage: "text.book.closed") {
                 EntryListView().appScreen()
             }
-            Tab("复习", systemImage: "rectangle.on.rectangle.angled") {
+            Tab("Review", systemImage: "rectangle.on.rectangle.angled") {
                 ReviewView().appScreen()
             }
-            Tab("设置", systemImage: "gear") {
+            Tab("Settings", systemImage: "gear") {
                 SettingsView().appScreen()
             }
         }
         .sheet(isPresented: $isQuickAddPresented) {
             QuickAddView().appScreen()
         }
-        .alert("已重建数据库", isPresented: Binding(get: { services.storeSetAsideNotice != nil },
+        .alert("Database Rebuilt", isPresented: Binding(get: { services.storeSetAsideNotice != nil },
                                                     set: { if !$0 { services.dismissStoreSetAsideNotice() } }),
                presenting: services.storeSetAsideNotice) { _ in
-            Button("好") { services.dismissStoreSetAsideNotice() }
+            Button("OK") { services.dismissStoreSetAsideNotice() }
         } message: { Text($0) }
         .environment(\.quickAdd, quickAdd)
         .focusedSceneValue(\.quickAdd, quickAdd)

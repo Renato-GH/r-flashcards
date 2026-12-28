@@ -49,7 +49,7 @@ nonisolated struct SyncFolderIO: Sendable {
     func checkReachable() throws {
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: root.path, isDirectory: &isDir), isDir.boolValue else {
-            throw SyncError.folderUnavailable("文件夹不存在或无法访问")
+            throw SyncError.folderUnavailable(String(localized: "the folder doesn’t exist or can’t be opened"))
         }
     }
 
@@ -62,7 +62,7 @@ nonisolated struct SyncFolderIO: Sendable {
         let placeholder = root.appending(path: ".\(AppConfig.Sync.manifestFileName)\(SyncConfig.iCloudPlaceholderSuffix)")
         if !FileManager.default.fileExists(atPath: url.path), FileManager.default.fileExists(atPath: placeholder.path) {
             try? FileManager.default.startDownloadingUbiquitousItem(at: url)
-            throw SyncError.folderUnavailable("manifest.json 尚未从 iCloud 下载")
+            throw SyncError.folderUnavailable(String(localized: "manifest.json hasn’t been downloaded from iCloud yet"))
         }
         if let data = try coordinatedRead(url) {
             let manifest = try JSONCoding.decoder.decode(Manifest.self, from: data)

@@ -21,12 +21,12 @@ struct QuickAddView: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("词或短语", text: $text)
+                TextField("Word or Phrase", text: $text)
                     .focused($focused)
                     .onSubmit(add)
-                TextField("原句（可选）", text: $sentence, axis: .vertical)
+                TextField("Sentence (optional)", text: $sentence, axis: .vertical)
                     .lineLimit(1...4)
-                TextField("来源（可选）", text: $sourceTitle)
+                TextField("Source (optional)", text: $sourceTitle)
                 if let errorMessage {
                     Text(errorMessage).foregroundStyle(Color.dangerText)
                 } else if let infoMessage {
@@ -34,11 +34,11 @@ struct QuickAddView: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("快速添加")
+            .navigationTitle("Quick Add")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("添加", action: add).disabled(text.isBlank)
+                    Button("Add", action: add).disabled(text.isBlank)
                 }
             }
             .onAppear { focused = true }

@@ -10,11 +10,11 @@ import Foundation
 nonisolated enum Language: String, Codable, CaseIterable, Sendable, Identifiable {
     case en, it
     var id: String { rawValue }
-    /// 中文名（界面文字为中文）
-    var chineseName: String {
+    /// 跟随界面语言的名称；`displayName` 是该语言自己的写法
+    var localizedName: String {
         switch self {
-        case .en: "英语"
-        case .it: "意大利语"
+        case .en: String(localized: "English")
+        case .it: String(localized: "Italian")
         }
     }
 

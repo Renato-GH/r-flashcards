@@ -200,7 +200,7 @@ final class DefaultSpeechPlayer: SpeechPlayer {
 
     nonisolated static func fallbackReason(for error: Error) -> String {
         let detail = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-        return "云端语音不可用（\(detail)），已改用系统语音"
+        return String(localized: "Using the system voice because the cloud voice failed: \(detail)")
     }
 
     /// 测试用：等待所有进行中的合成 / 预取完成

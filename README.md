@@ -13,7 +13,7 @@ It suits people who already have their own API key and are comfortable building 
 **Dictionary-backed cards (Mac)**
 
 - The app looks up each word in the macOS system dictionaries and gives the excerpts to the LLM as the authority on pronunciation, part of speech, gender and plural.
-- A pronunciation counts as dictionary-sourced only if the app finds it in the excerpt text. Otherwise the card is marked 未校验 (unverified).
+- A pronunciation counts as dictionary-sourced only if the app finds it in the excerpt text. Otherwise the card is marked **Unverified**.
 - English cards show US and UK IPA. Italian cards show syllables and stress (such as `cà·me·ra`) instead of IPA.
 - Each card has one to three senses, defined in English or Italian with a short Chinese gloss, plus up to three example sentences.
 
@@ -25,7 +25,7 @@ It suits people who already have their own API key and are comfortable building 
 
 **Review**
 
-- FSRS-6 scheduling with three answers: 想不起来 (forgot), 有点模糊 (hazy), 想起来了 (remembered).
+- FSRS-6 scheduling with three answers: **Forgot**, **Hazy** and **Remembered**.
 - If you saved a sentence, the card front is that sentence with the word blanked out.
 - Full keyboard control on the Mac, and undo for the last answer.
 
@@ -45,7 +45,7 @@ It suits people who already have their own API key and are comfortable building 
 
 - macOS 27.0 or later for the Mac app; iOS 27.0 or later for the iPhone app
 - Xcode 27
-- The interface is in Simplified Chinese only.
+- The interface is in English and Simplified Chinese, and follows the system language (any other language falls back to English). Glosses and translations on the cards are always in Chinese.
 
 ## Build from source
 
@@ -78,13 +78,13 @@ IOS_DEVICE_UDID='<your iPhone UDID>' ./build.sh ios   # build and install on an 
 
 ### API keys
 
-Creating cards needs an OpenAI or DeepSeek key. Enter it in 设置 › 生成 (Settings › Generation). **You pay the provider for what you use.**
+Creating cards needs an OpenAI or DeepSeek key. Enter it in **Settings › Generation**. **You pay the provider for what you use.**
 
 | Provider | Used for | Where to enter the key | Links |
 |---|---|---|---|
-| OpenAI | Cards (`gpt-6-luna`, first choice); optional voices | 设置 › 生成 | [Keys](https://platform.openai.com/api-keys) · [Pricing](https://developers.openai.com/api/docs/pricing) |
-| DeepSeek | Cards (`deepseek-flash`, backup) | 设置 › 生成 | [API docs](https://api-docs.deepseek.com/api/deepseek-api) · [Pricing](https://api-docs.deepseek.com/quick_start/pricing) |
-| StepFun | Optional voices (`stepaudio-2.5-tts`) | 设置 › 语音 | [Step Plan audio docs](https://platform.stepfun.ai/docs/en/step-plan/integrations/audio-api) · [Voices](https://platform.stepfun.ai/docs/en/guide/tts) |
+| OpenAI | Cards (`gpt-6-luna`, first choice); optional voices | Settings › Generation | [Keys](https://platform.openai.com/api-keys) · [Pricing](https://developers.openai.com/api/docs/pricing) |
+| DeepSeek | Cards (`deepseek-flash`, backup) | Settings › Generation | [API docs](https://api-docs.deepseek.com/api/deepseek-api) · [Pricing](https://api-docs.deepseek.com/quick_start/pricing) |
+| StepFun | Optional voices (`stepaudio-2.5-tts`) | Settings › Voices | [Step Plan audio docs](https://platform.stepfun.ai/docs/en/step-plan/integrations/audio-api) · [Voices](https://platform.stepfun.ai/docs/en/guide/tts) |
 
 You can change the order, model and base URL of the card providers. If the first one fails, the app tries the next one that is enabled.
 
@@ -100,7 +100,7 @@ Open the Dictionary app and [enable these in its settings](https://support.apple
 
 ### Sync
 
-In 设置 › 更多 › 同步与数据 (Settings › More › Sync and data), choose the same iCloud Drive folder on each device.
+In **Settings › More › Sync and Data**, choose the same iCloud Drive folder on each device.
 
 ## Where your data goes
 
@@ -121,7 +121,7 @@ If you change a base URL, the content goes to that address instead. Each provide
 - Only English and Italian words, with Chinese glosses.
 - iOS has no system dictionary lookup. Words added on an iPhone stay unverified until a Mac syncs and checks them.
 - Choosing specific dictionaries relies on private macOS functions. They may stop working in a future macOS version, and the app can't be submitted to the App Store as is.
-- Sync is not instant. It runs when the app becomes active, shortly after a change, or when you tap 立即同步 (Sync now). In the author's tests, iCloud Drive took from a few minutes to about 25 minutes.
+- Sync is not instant. It runs when the app becomes active, shortly after a change, or when you tap **Sync Now**. In the author's tests, iCloud Drive took from a few minutes to about 25 minutes.
 - System voices can't go as slow as 0.5×; they play at about 0.56×.
 - StepFun's docs don't list Italian as a supported language.
 - No learning plans, daily goals or streaks. This is by design.

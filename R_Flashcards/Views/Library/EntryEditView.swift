@@ -32,7 +32,7 @@ struct EntryEditView: View {
             editor
         } else {
             DeletedEntryView().toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
             }
         }
     }
@@ -41,44 +41,44 @@ struct EntryEditView: View {
         NavigationStack {
             Form {
                 Section {
-                    AppPicker("词性", selection: $draft.pos, current: draft.pos.rawValue) {
+                    AppPicker("Part of Speech", selection: $draft.pos, current: draft.pos.rawValue) {
                         ForEach(PartOfSpeech.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
-                } header: { lockHeader(.pos, "词性") }
+                } header: { lockHeader(.pos, "Part of Speech") }
 
                 Section {
                     ForEach($draft.senses, id: \.id) { $sense in
                         let id = sense.id
                         HStack(alignment: .top) {
                             VStack(alignment: .leading) {
-                                TextField("释义（\(entry.language.displayName)）", text: $sense.definition, axis: .vertical)
-                                TextField("中文简释", text: $sense.glossZh)
+                                TextField("Definition (\(entry.language.displayName))", text: $sense.definition, axis: .vertical)
+                                TextField("Chinese Gloss", text: $sense.glossZh)
                             }
-                            deleteButton("删除这条释义") { draft.senses.removeAll { $0.id == id } }
+                            deleteButton("Delete This Definition") { draft.senses.removeAll { $0.id == id } }
                         }
                     }
                     if draft.senses.count < AppConfig.LLM.maxSenses {
-                        Button("添加释义") {
+                        Button("Add Definition") {
                             let next = (draft.senses.map(\.id).max() ?? 0) + 1
                             draft.senses.append(.init(id: next, definition: "", glossZh: "", register: .neutral, frequency: .common, matchesCapture: false))
                         }
                     }
-                } header: { lockHeader(.senses, "释义") }
+                } header: { lockHeader(.senses, "Definitions") }
 
                 Section {
                     ForEach(draft.examples.indices, id: \.self) { i in
                         HStack(alignment: .top) {
                             VStack(alignment: .leading) {
-                                TextField("例句", text: exampleBinding(i, \.sentence, default: ""), axis: .vertical)
-                                TextField("中文翻译", text: Binding(nonBlank: exampleBinding(i, \.translationZh, default: nil)))
+                                TextField("Example", text: exampleBinding(i, \.sentence, default: ""), axis: .vertical)
+                                TextField("Chinese Translation", text: Binding(nonBlank: exampleBinding(i, \.translationZh, default: nil)))
                             }
-                            deleteButton("删除这条例句") { if draft.examples.indices.contains(i) { draft.examples.remove(at: i) } }
+                            deleteButton("Delete This Example") { if draft.examples.indices.contains(i) { draft.examples.remove(at: i) } }
                         }
                     }
                     if draft.examples.count < AppConfig.LLM.maxExamples {
-                        Button("添加例句") { draft.examples.append(.init(sentence: "", translationZh: nil, source: .ai)) }
+                        Button("Add Example") { draft.examples.append(.init(sentence: "", translationZh: nil, source: .ai)) }
                     }
-                } header: { lockHeader(.examples, "例句") }
+                } header: { lockHeader(.examples, "Examples") }
 
                 Section {
                     switch entry.language {
@@ -86,9 +86,9 @@ struct EntryEditView: View {
                         optionalField("US IPA", $draft.pronunciation.ipaUS)
                         optionalField("UK IPA", $draft.pronunciation.ipaUK)
                     case .it:
-                        optionalField("音节标注", $draft.pronunciation.syllabification)
+                        optionalField("Syllabification", $draft.pronunciation.syllabification)
                     }
-                } header: { lockHeader(.pronunciation, "发音") }
+                } header: { lockHeader(.pronunciation, "Pronunciation") }
 
                 Section {
                     switch entry.language {
@@ -96,7 +96,7 @@ struct EntryEditView: View {
                         let english = Binding(
                             get: { draft.english ?? .init(isPhrasalVerb: false, baseVerb: "", particle: "") },
                             set: { draft.english = $0 })
-                        Toggle("短语动词", isOn: english.isPhrasalVerb)
+                        Toggle("Phrasal Verb", isOn: english.isPhrasalVerb)
                         if english.wrappedValue.isPhrasalVerb {
                             TextField("Base verb", text: english.baseVerb)
                             TextField("Particle", text: english.particle)
@@ -105,25 +105,25 @@ struct EntryEditView: View {
                         let italian = Binding(
                             get: { draft.italian ?? .init(gender: nil, number: nil, pluralForm: nil, verbNotes: nil) },
                             set: { draft.italian = $0 })
-                        AppPicker("阴阳性", selection: italian.gender, current: Self.genderTitle(italian.gender.wrappedValue)) {
+                        AppPicker("Gender", selection: italian.gender, current: Self.genderTitle(italian.gender.wrappedValue)) {
                             Text("—").tag(GrammaticalGender?.none)
-                            Text("阳性").tag(GrammaticalGender?.some(.masculine))
-                            Text("阴性").tag(GrammaticalGender?.some(.feminine))
+                            Text("Masculine").tag(GrammaticalGender?.some(.masculine))
+                            Text("Feminine").tag(GrammaticalGender?.some(.feminine))
                         }
-                        AppPicker("数", selection: italian.number, current: Self.numberTitle(italian.number.wrappedValue)) {
+                        AppPicker("Number", selection: italian.number, current: Self.numberTitle(italian.number.wrappedValue)) {
                             Text("—").tag(GrammaticalNumber?.none)
-                            Text("单数").tag(GrammaticalNumber?.some(.singular))
-                            Text("复数").tag(GrammaticalNumber?.some(.plural))
+                            Text("Singular").tag(GrammaticalNumber?.some(.singular))
+                            Text("Plural").tag(GrammaticalNumber?.some(.plural))
                         }
-                        optionalField("复数形式", italian.pluralForm)
-                        optionalField("动词提示", italian.verbNotes)
+                        optionalField("Plural Form", italian.pluralForm)
+                        optionalField("Verb Notes", italian.verbNotes)
                     }
-                } header: { lockHeader(.profile, "语言属性") }
+                } header: { lockHeader(.profile, "Grammar") }
 
                 Section {
-                    TextField("变体（逗号分隔）", text: $variantsText)
-                    TextField("备注", text: $draft.morphology.notes, axis: .vertical)
-                } header: { lockHeader(.morphology, "词形") }
+                    TextField("Variants (separated by commas)", text: $variantsText)
+                    TextField("Notes", text: $draft.morphology.notes, axis: .vertical)
+                } header: { lockHeader(.morphology, "Word Forms") }
 
                 if let errorMessage {
                     Text(errorMessage).foregroundStyle(Color.dangerText)
@@ -131,10 +131,10 @@ struct EntryEditView: View {
             }
             .formStyle(.grouped)
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle("编辑 \(entry.lemma)")
+            .navigationTitle("Edit \(entry.lemma)")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("保存", action: save) }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
             }
         }
         #if os(macOS)
@@ -143,18 +143,18 @@ struct EntryEditView: View {
     }
 
     @ViewBuilder
-    private func lockHeader(_ group: ContentFieldGroup, _ title: String) -> some View {
+    private func lockHeader(_ group: ContentFieldGroup, _ title: LocalizedStringKey) -> some View {
         HStack {
             Text(title)
             Spacer()
             if pendingUnlock.contains(group) {
-                Button("保留锁定", systemImage: "lock") { pendingUnlock.remove(group) }
+                Button("Keep Locked", systemImage: "lock") { pendingUnlock.remove(group) }
                     .appFont(.caption)
-                    .help("取消解除锁定")
+                    .help("Don’t unlock")
             } else if entry.lockedFields.contains(group) {
-                Button("解除锁定", systemImage: "lock.open") { pendingUnlock.insert(group) }
+                Button("Unlock", systemImage: "lock.open") { pendingUnlock.insert(group) }
                     .appFont(.caption)
-                    .help("保存后，重新生成和词典补正可以覆盖这一组字段")
+                    .help("After you save, regeneration and dictionary corrections can overwrite these fields")
             }
         }
         .sectionHeaderFont()
@@ -162,16 +162,16 @@ struct EntryEditView: View {
 
     private static func genderTitle(_ gender: GrammaticalGender?) -> String {
         switch gender {
-        case .masculine: "阳性"
-        case .feminine: "阴性"
+        case .masculine: String(localized: "Masculine")
+        case .feminine: String(localized: "Feminine")
         case nil: "—"
         }
     }
 
     private static func numberTitle(_ number: GrammaticalNumber?) -> String {
         switch number {
-        case .singular: "单数"
-        case .plural: "复数"
+        case .singular: String(localized: "Singular")
+        case .plural: String(localized: "Plural")
         case nil: "—"
         }
     }
@@ -183,14 +183,14 @@ struct EntryEditView: View {
     }
 
     /// 行内删除按钮：macOS 的 Form 没有滑动删除，两个平台统一用显式按钮
-    private func deleteButton(_ help: String, action: @escaping () -> Void) -> some View {
+    private func deleteButton(_ help: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(help, systemImage: "minus.circle", role: .destructive, action: action)
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
             .help(help)
     }
 
-    private func optionalField(_ title: String, _ value: Binding<String?>) -> some View {
+    private func optionalField(_ title: LocalizedStringKey, _ value: Binding<String?>) -> some View {
         TextField(title, text: Binding(nonBlank: value))
     }
 
@@ -209,7 +209,7 @@ struct EntryEditView: View {
                                                           unlocking: pendingUnlock)
             dismiss()
         } catch {
-            errorMessage = "无法保存：\(error)"
+            errorMessage = String(localized: "Couldn’t save: \(String(describing: error))")
         }
     }
 

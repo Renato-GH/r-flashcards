@@ -26,7 +26,7 @@ struct ReviewView: View {
                     ProgressView()
                 }
             }
-            .navigationTitle("复习")
+            .navigationTitle("Review")
         }
         .task {
             if session == nil { session = ReviewSessionModel(scheduler: services.review) }
@@ -90,9 +90,9 @@ private struct ReviewSessionView: View {
             if session.isStarted || session.current == nil {
                 ToolbarItemGroup(placement: .primaryAction) {
                     if session.isFlipped {
-                        Button("收起答案", systemImage: "chevron.up") { session.unflip() }
+                        Button("Hide Answer", systemImage: "chevron.up") { session.unflip() }
                     }
-                    Button("撤销上一次评分", systemImage: "arrow.uturn.backward") { session.undoLast() }
+                    Button("Undo Last Rating", systemImage: "arrow.uturn.backward") { session.undoLast() }
                         .disabled(!session.canUndo)
                 }
             }
@@ -135,7 +135,7 @@ private struct ReviewSessionView: View {
                 }
                 .id(entry.id)
             } else {
-                AppEmptyState(title: "没有待复习的词条", systemImage: "checkmark.circle", description: "新词生成完成后会出现在这里")
+                AppEmptyState(title: "Nothing to Review", systemImage: "checkmark.circle", description: "New words appear here once they are ready")
                     .frame(maxHeight: .infinity)
             }
             // 复习完最后一张也要能撤销，所以底栏始终显示
@@ -221,21 +221,27 @@ private struct ReviewStatsBar: View {
                 }
                 progress
             }
+            // 两行也放不下（英文较长、字号较大）时，每项各占一行
+            VStack(alignment: .leading, spacing: AppConfig.Layout.groupSpacing) {
+                due
+                secondary
+                progress
+            }
         }
     }
 
     private var due: some View {
         HStack(alignment: .firstTextBaseline, spacing: AppConfig.Layout.inlineSpacing) {
             Text("\(stats.dueCount)").appFont(.title2, monospacedDigit: true).bold()
-            Text("待复习").foregroundStyle(.secondary)
+            Text("due").foregroundStyle(.secondary)
         }
         .fixedSize()
     }
 
     private var secondary: some View {
         HStack(spacing: AppConfig.Layout.screenPadding) {
-            stat("今日", "\(stats.reviewedToday)")
-            stat("30 天保持率", stats.retention30d.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "—")
+            stat("Done", "\(stats.reviewedToday)")
+            stat("30-day retention", stats.retention30d.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "—")
         }
         .fixedSize()
     }
@@ -246,7 +252,7 @@ private struct ReviewStatsBar: View {
             .frame(minWidth: AppConfig.Layout.progressBarMinWidth, maxWidth: .infinity)
     }
 
-    private func stat(_ title: String, _ value: String) -> some View {
+    private func stat(_ title: LocalizedStringKey, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: AppConfig.Layout.inlineSpacing) {
             Text(title).foregroundStyle(.secondary)
             Text(value).appFont(.headline, monospacedDigit: true)
@@ -282,10 +288,10 @@ private struct ReviewControls: View {
     }
 
     private var undoButton: some View {
-        Button("撤销上一次评分", systemImage: "arrow.uturn.backward") { session.undoLast() }
+        Button("Undo Last Rating", systemImage: "arrow.uturn.backward") { session.undoLast() }
             .labelStyle(.iconOnly)
             .keyboardShortcut("z", modifiers: .command)
-            .help("撤销上一次评分（⌘Z）")
+            .help("Undo Last Rating (⌘Z)")
             .buttonStyle(AppButtonStyle())
             .disabled(!session.canUndo)
     }
@@ -294,13 +300,13 @@ private struct ReviewControls: View {
     private func unflipButton(compact: Bool) -> some View {
         Button { session.unflip() } label: {
             if compact {
-                Label("收起答案", systemImage: "chevron.up").labelStyle(.iconOnly)
+                Label("Hide Answer", systemImage: "chevron.up").labelStyle(.iconOnly)
             } else {
-                KeyedTitle(title: "收起", key: "Esc", showsKey: true)
+                KeyedTitle(title: "Hide", key: "Esc", showsKey: true)
             }
         }
         .buttonStyle(AppButtonStyle())
-        .help("收起答案（Esc）")
+        .help("Hide Answer (Esc)")
         .fixedSize()
     }
 
@@ -309,20 +315,20 @@ private struct ReviewControls: View {
             EmptyView()
         } else if session.isFlipped {
             HStack(spacing: AppConfig.Layout.rateButtonSpacing) {
-                rateButton(.again, "想不起来", key: "1", compact: compact)
-                rateButton(.hard, "有点模糊", key: "2", compact: compact)
-                rateButton(.good, "想起来了", key: "3", compact: compact)
+                rateButton(.again, "Forgot", key: "1", compact: compact)
+                rateButton(.hard, "Hazy", key: "2", compact: compact)
+                rateButton(.good, "Remembered", key: "3", compact: compact)
             }
         } else {
             // 翻面前不显示评分按钮
             Button { session.flip() } label: {
-                KeyedTitle(title: "显示答案", key: "Space", showsKey: !compact)
+                KeyedTitle(title: "Show Answer", key: "Space", showsKey: !compact)
             }
             .buttonStyle(primaryStyle(compact: compact))
         }
     }
 
-    private func rateButton(_ rating: Rating, _ title: String, key: String, compact: Bool) -> some View {
+    private func rateButton(_ rating: Rating, _ title: LocalizedStringKey, key: String, compact: Bool) -> some View {
         Button { session.rate(rating) } label: {
             KeyedTitle(title: title, key: key, showsKey: !compact)
         }
@@ -350,7 +356,7 @@ private struct ReviewControls: View {
 
 /// 按钮文字 + Mac 快捷键提示，不换行
 private struct KeyedTitle: View {
-    let title: String
+    let title: LocalizedStringKey
     let key: String
     let showsKey: Bool
 
@@ -380,21 +386,21 @@ private struct ReviewStartView: View {
                     Text("\(stats.dueCount)")
                         .appFont(.largeTitle, monospacedDigit: true)
                         .fontWeight(.bold)
-                    Text("个词待复习").foregroundStyle(.secondary)
+                    Text("due for review").foregroundStyle(.secondary)
                 }
                 VStack(spacing: AppConfig.Layout.groupSpacing) {
                     ReviewProgressBar(progress: stats.todayProgress)
                     HStack {
-                        stat("今日已复习", "\(stats.reviewedToday)")
+                        stat("Done today", "\(stats.reviewedToday)")
                         Spacer()
-                        stat("30 天保持率", stats.retention30d.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "—")
+                        stat("30-day retention", stats.retention30d.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "—")
                     }
                     .appFont(.callout)
                 }
                 if languageCounts.count > 1 {
                     HStack(spacing: AppConfig.Layout.groupSpacing) {
                         ForEach(languageCounts, id: \.0) { language, count in
-                            AppChip(text: "\(language.chineseName) \(count)")
+                            AppChip(text: "\(language.localizedName) \(count)")
                         }
                     }
                 }
@@ -417,7 +423,7 @@ private struct ReviewStartView: View {
     private var startButton: some View {
         Button(action: start) {
             HStack(spacing: AppConfig.Layout.inlineSpacing) {
-                Text("开始复习")
+                Text("Start Review")
                 AppKeycap(key: "Space")
             }
             .lineLimit(1)
@@ -437,7 +443,7 @@ private struct ReviewStartView: View {
         }
     }
 
-    private func stat(_ title: String, _ value: String) -> some View {
+    private func stat(_ title: LocalizedStringKey, _ value: String) -> some View {
         HStack(spacing: AppConfig.Layout.inlineSpacing) {
             Text(title).foregroundStyle(.secondary)
             Text(value).bold().monospacedDigit()
@@ -459,7 +465,7 @@ struct ReviewProgressBar: View {
             }
             .frame(height: AppConfig.Layout.progressBarHeight)
             .accessibilityElement()
-            .accessibilityLabel("今日进度")
+            .accessibilityLabel("Today’s progress")
             .accessibilityValue((progress ?? 0).formatted(.percent.precision(.fractionLength(0))))
     }
 }

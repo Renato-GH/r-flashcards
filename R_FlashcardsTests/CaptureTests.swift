@@ -211,14 +211,14 @@ struct CaptureMatchingTests {
 struct AddWordIntentTests {
     @Test func messages() {
         let id = UUID()
-        #expect(CaptureMessages.message(for: .created(id), text: "phase") == "已加入 R-Flashcards：phase")
-        #expect(CaptureMessages.message(for: .merged(id), text: "phase") == "已存在，已追加原句：phase")
+        #expect(CaptureMessages.message(for: .created(id), text: "phase") == String(localized: "Added to R-Flashcards: \("phase")"))
+        #expect(CaptureMessages.message(for: .merged(id), text: "phase") == String(localized: "Already there. Sentence added: \("phase")"))
     }
 
     @Test func runCreatesThenMergesWithIntentSource() throws {
         let h = Harness()
-        #expect(try AddWordIntent.run(text: " phase ", context: "A new phase.", using: h.service) == "已加入 R-Flashcards：phase")
-        #expect(try AddWordIntent.run(text: "Phase", context: "Another phase.", using: h.service) == "已存在，已追加原句：Phase")
+        #expect(try AddWordIntent.run(text: " phase ", context: "A new phase.", using: h.service) == String(localized: "Added to R-Flashcards: \("phase")"))
+        #expect(try AddWordIntent.run(text: "Phase", context: "Another phase.", using: h.service) == String(localized: "Already there. Sentence added: \("Phase")"))
         let e = try #require(try h.entries().first)
         #expect(e.captures.allSatisfy { $0.sourceType == .intent })
         #expect(e.captures.count == 2)
@@ -236,8 +236,8 @@ struct AddWordIntentTests {
         let provider = ServicesMenuProvider(capture: { service })
         try provider.handle("phase")
         #expect(try h.entries().first?.captures.first?.sourceType == .service)
-        #expect(ServicesMenuProvider.errorMessage(CaptureError.emptyInput) == "没有可添加的文字")
-        #expect(ServicesMenuProvider.errorMessage(CaptureError.inputTooLong).contains("太长"))
+        #expect(ServicesMenuProvider.errorMessage(CaptureError.emptyInput) == String(localized: "There is no text to add"))
+        #expect(ServicesMenuProvider.errorMessage(CaptureError.inputTooLong) == CaptureError.inputTooLong.errorDescription)
     }
     #endif
 }

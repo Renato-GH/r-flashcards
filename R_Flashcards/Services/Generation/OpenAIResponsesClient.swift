@@ -47,7 +47,7 @@ nonisolated struct OpenAIResponsesClient: LLMClient {
             throw LLMError.network(error.localizedDescription)
         }
 
-        guard let http = response as? HTTPURLResponse else { throw LLMError.invalidResponse("不是 HTTP 响应") }
+        guard let http = response as? HTTPURLResponse else { throw LLMError.invalidResponse(String(localized: "not an HTTP response")) }
         guard (200..<300).contains(http.statusCode) else {
             throw LLMError.http(status: http.statusCode, body: Self.errorBody(data, status: http.statusCode))
         }
@@ -97,7 +97,7 @@ nonisolated struct OpenAIResponsesClient: LLMClient {
     static func errorBody(_ data: Data, status: Int) -> String {
         guard !GenerationConfig.bodylessErrorStatuses.contains(status) else { return "" }
         let body = String(decoding: data.prefix(GenerationConfig.maxErrorBodyLength), as: UTF8.self)
-        return body.replacingOccurrences(of: GenerationConfig.secretPattern, with: "[已隐去]", options: .regularExpression)
+        return body.replacingOccurrences(of: GenerationConfig.secretPattern, with: String(localized: "[redacted]"), options: .regularExpression)
     }
 
     // MARK: - 解析
@@ -141,7 +141,7 @@ nonisolated struct OpenAIResponsesClient: LLMClient {
         do {
             envelope = try JSONDecoder().decode(Envelope.self, from: data)
         } catch {
-            throw LLMError.invalidResponse("响应不是合法的 Responses JSON")
+            throw LLMError.invalidResponse(String(localized: "not valid Responses JSON"))
         }
         let messages = (envelope.output ?? []).filter { $0.type == "message" }
         let ordered = messages.filter { $0.phase == GenerationConfig.preferredPhase }
@@ -149,10 +149,10 @@ nonisolated struct OpenAIResponsesClient: LLMClient {
         let contents = ordered.flatMap { $0.content ?? [] }
         let texts = contents.filter { $0.type == "output_text" }.compactMap(\.text)
         if texts.isEmpty, let refusal = contents.compactMap(\.refusal).first {
-            throw LLMError.invalidResponse("模型拒绝回答：\(refusal.prefix(GenerationConfig.maxErrorBodyLength))")
+            throw LLMError.invalidResponse(String(localized: "the model refused to answer: \(String(refusal.prefix(GenerationConfig.maxErrorBodyLength)))"))
         }
         if texts.isEmpty, envelope.status == "incomplete" {
-            throw LLMError.invalidResponse("响应不完整（\(envelope.incompleteDetails?.reason ?? "未知原因")）")
+            throw LLMError.invalidResponse(String(localized: "the response is incomplete (\(envelope.incompleteDetails?.reason ?? String(localized: "unknown reason")))"))
         }
         let decoder = JSONDecoder()
         var firstError: String?
@@ -164,7 +164,7 @@ nonisolated struct OpenAIResponsesClient: LLMClient {
             }
         }
         let types = (envelope.output ?? []).map(\.type).joined(separator: ",")
-        throw LLMError.invalidResponse("没有可解码的 output_text（\(texts.count) 个候选；output: \(types)）\(firstError.map { "：\($0)" } ?? "")")
+        throw LLMError.invalidResponse(String(localized: "no readable output_text (\(texts.count) candidates; output: \(types))\(firstError.map { String(localized: ": \($0)") } ?? "")"))
     }
 
     /// 去掉 Markdown 代码围栏（live eval：deepseek-flash 在 strict 模式下仍有约七成输出包在 ```json … ``` 里）。
@@ -182,11 +182,11 @@ nonisolated struct OpenAIResponsesClient: LLMClient {
     private static func describe(_ error: any Error) -> String {
         func path(_ p: [any CodingKey]) -> String { p.map { $0.intValue.map(String.init) ?? $0.stringValue }.joined(separator: ".") }
         switch error {
-        case DecodingError.keyNotFound(let key, let c): return "缺少字段 \(path(c.codingPath + [key]))"
-        case DecodingError.valueNotFound(_, let c): return "字段为 null：\(path(c.codingPath))"
-        case DecodingError.typeMismatch(_, let c): return "类型不符：\(path(c.codingPath))"
+        case DecodingError.keyNotFound(let key, let c): return String(localized: "missing field \(path(c.codingPath + [key]))")
+        case DecodingError.valueNotFound(_, let c): return String(localized: "null field: \(path(c.codingPath))")
+        case DecodingError.typeMismatch(_, let c): return String(localized: "wrong type: \(path(c.codingPath))")
         case DecodingError.dataCorrupted(let c):
-            return c.codingPath.isEmpty ? "output_text 不是合法 JSON" : "取值无效：\(path(c.codingPath))（\(c.debugDescription)）"
+            return c.codingPath.isEmpty ? String(localized: "output_text is not valid JSON") : String(localized: "invalid value: \(path(c.codingPath)) (\(c.debugDescription))")
         default: return error.localizedDescription
         }
     }

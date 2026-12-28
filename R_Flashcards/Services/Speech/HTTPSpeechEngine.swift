@@ -50,7 +50,7 @@ nonisolated struct HTTPSpeechEngine: SpeechEngine {
         if let type = http.value(forHTTPHeaderField: "Content-Type")?.lowercased(),
            SpeechConfig.nonAudioContentTypes.contains(where: type.hasPrefix) {
             let preview = String(decoding: data.prefix(SpeechConfig.errorBodyPreviewLength), as: UTF8.self)
-            throw SpeechError.service("返回的不是音频（\(type)）：\(preview)")
+            throw SpeechError.service(String(localized: "received \(type) instead of audio: \(preview)"))
         }
         let url = temporaryDirectory.appending(path: "\(UUID().uuidString).\(AppConfig.Speech.audioFileExtension)")
         try data.write(to: url, options: .atomic)

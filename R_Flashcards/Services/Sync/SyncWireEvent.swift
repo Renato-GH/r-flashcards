@@ -86,10 +86,10 @@ nonisolated enum SyncError: Error, Equatable, Sendable, CustomStringConvertible 
 
     var description: String {
         switch self {
-        case .folderUnavailable(let reason): "同步文件夹不可用：\(reason)"
-        case .incompatibleFormat(let f): "同步文件夹格式不兼容（format = \(f)）"
-        case .unsupportedBackupFormat(let f): "不支持的备份格式（format = \(f)）"
-        case .bookmarkFailed(let reason): "无法保存文件夹访问权限：\(reason)"
+        case .folderUnavailable(let reason): String(localized: "Sync folder unavailable: \(reason)")
+        case .incompatibleFormat(let f): String(localized: "This sync folder uses an incompatible format (format = \(String(f)))")
+        case .unsupportedBackupFormat(let f): String(localized: "Unsupported backup format (format = \(String(f)))")
+        case .bookmarkFailed(let reason): String(localized: "Couldn’t save access to the folder: \(reason)")
         }
     }
 }

@@ -149,7 +149,7 @@ final class DefaultGenerationQueue: GenerationQueue {
         switch result {
         case .success(let built):
             if let target = duplicate(of: entry, lemma: built.lemma, language: built.language) {
-                if !merge(entry, into: target) { markFailed(entry, "合并到已有词条失败") }
+                if !merge(entry, into: target) { markFailed(entry, String(localized: "Couldn’t merge into the existing entry")) }
             } else if commit({
                 // 先在内存里构建并校验完毕，这里一次性写入
                 entry.lemma = built.lemma
@@ -163,7 +163,7 @@ final class DefaultGenerationQueue: GenerationQueue {
                 prefetchAudio(for: entry)
             } else {
                 // 写入失败已回滚到 generating：按普通失败处理，不让条目停在 generating
-                markFailed(entry, "保存生成结果失败")
+                markFailed(entry, String(localized: "Couldn’t save the generated entry"))
             }
         case .failure(let failure):
             markFailed(entry, failure.description)
@@ -213,7 +213,7 @@ final class DefaultGenerationQueue: GenerationQueue {
                 content.pronunciation = current.pronunciation
             }
             guard (try? content.validate(language: entry.language)) != nil else {
-                commit { entry.generationError = "再生成结果与锁定字段合并后校验失败" }
+                commit { entry.generationError = String(localized: "The new version, combined with your locked fields, didn’t pass the checks") }
                 return
             }
             if commit({
@@ -233,11 +233,11 @@ final class DefaultGenerationQueue: GenerationQueue {
     /// 再生成结果不能采用的原因：语言变了，或新 lemma 与另一个已有词条重复
     private func regenerateRejection(_ entry: Entry, _ built: BuiltEntry) -> String? {
         if built.language != entry.language {
-            return "再生成判断的语言（\(built.language.displayName)）与词条不同，已保留原内容"
+            return String(localized: "The new version was detected as \(built.language.displayName), not this entry’s language. The original was kept")
         }
         if CaptureMatching.key(built.lemma) != CaptureMatching.key(entry.lemma),
            let other = duplicate(of: entry, lemma: built.lemma, language: entry.language) {
-            return "再生成的 lemma「\(built.lemma)」与已有词条「\(other.lemma)」重复，已保留原内容"
+            return String(localized: "The new version’s lemma “\(built.lemma)” is already used by the entry “\(other.lemma)”. The original was kept")
         }
         return nil
     }

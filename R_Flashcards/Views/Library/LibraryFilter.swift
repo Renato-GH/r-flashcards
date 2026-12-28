@@ -17,15 +17,15 @@ nonisolated enum LibraryFilter: Hashable, Sendable {
 
     var title: String {
         switch self {
-        case .all: "全部"
-        case .language(let language): language.chineseName
-        case .attention: "需处理"
+        case .all: String(localized: "All")
+        case .language(let language): language.localizedName
+        case .attention: String(localized: "Needs Attention")
         }
     }
 
     /// 筛选菜单中的说明（需处理的含义不直观）
     var menuSubtitle: String? {
-        self == .attention ? "生成失败或发音未校验" : nil
+        self == .attention ? String(localized: "failed or unverified") : nil
     }
 
     func matches(language: Language, status: GenerationStatus, isPronunciationUnverified: Bool) -> Bool {
@@ -62,10 +62,10 @@ nonisolated enum EntryStatusLabel: Equatable, Sendable {
 
     var text: String {
         switch self {
-        case .failed: "失败"
-        case .generating: "生成中"
-        case .unverified: "未校验"
-        case .due(let days): days == 0 ? "今天" : "\(days) 天"
+        case .failed: String(localized: "Failed")
+        case .generating: String(localized: "Generating")
+        case .unverified: String(localized: "Unverified")
+        case .due(let days): days == 0 ? String(localized: "Today") : String(localized: "\(days) days")
         }
     }
 }

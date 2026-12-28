@@ -24,7 +24,7 @@ nonisolated struct KeychainError: LocalizedError, Equatable, Sendable {
 
     var errorDescription: String? {
         let message = SecCopyErrorMessageString(status, nil) as String? ?? ""
-        return "钥匙串错误 \(status)\(message.isEmpty ? "" : "：\(message)")"
+        return String(localized: "Keychain error \(String(status))\(message.isEmpty ? "" : String(localized: ": \(message)"))")
     }
 }
 

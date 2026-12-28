@@ -41,7 +41,7 @@ final class AppServices {
         self.settings = settings
         self.secrets = secrets
         storeSetAsideNotice = settings.defaults.string(forKey: AppConfig.storeSetAsideDefaultsKey).map { backup in
-            "数据库无法打开，已另存为：\n\(backup)\n\n设置过同步文件夹的话，同步完成后会从事件日志恢复全部词条与复习记录。"
+            String(localized: "The database couldn’t be opened. It was saved as:\n\(backup)\n\nIf you had set up a sync folder, the next sync restores all entries and review history from the event log.")
         }
         let context = container.mainContext
 

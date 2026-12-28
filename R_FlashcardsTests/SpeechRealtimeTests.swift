@@ -87,7 +87,7 @@ struct RealtimeSpeechEngineTests {
         let events = [rtEvent(["type": "error", "error": ["message": "bad voice"]])]
         #expect(throws: SpeechError.service("bad voice")) { try RealtimeSpeechEngine.collectAudio(from: events) }
         let failed = [rtEvent(["type": "response.done", "response": ["status": "failed"]])]
-        #expect(throws: SpeechError.service("回应状态 failed")) { try RealtimeSpeechEngine.collectAudio(from: failed) }
+        #expect(throws: SpeechError.service(String(localized: "response status \("failed")"))) { try RealtimeSpeechEngine.collectAudio(from: failed) }
     }
 
     @Test func noAudioThrowsEmpty() async {

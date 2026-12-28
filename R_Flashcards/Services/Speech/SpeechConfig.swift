@@ -39,16 +39,16 @@ nonisolated enum SpeechError: Error, Equatable, Sendable, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .missingAPIKey: "未设置语音服务的 API Key"
-        case .missingConfiguration(let field): "语音配置缺少 \(field)"
-        case .httpStatus(let code, _): "语音服务返回 HTTP \(code)"
-        case .emptyAudio: "语音服务返回了空音频"
-        case .invalidResponse: "语音服务响应无效"
-        case .unknownEngine(let id): "未知的语音引擎：\(id)"
-        case .unexpectedOutput: "语音引擎输出类型不符"
-        case .timeout: "语音服务超时"
-        case .service(let message): "语音服务报错：\(message)"
-        case .transcriptMismatch: "云端朗读的内容与原文不一致"
+        case .missingAPIKey: String(localized: "No API key set for the voice service")
+        case .missingConfiguration(let field): String(localized: "The voice settings are missing \(field)")
+        case .httpStatus(let code, _): String(localized: "The voice service returned HTTP \(String(code))")
+        case .emptyAudio: String(localized: "The voice service returned empty audio")
+        case .invalidResponse: String(localized: "The voice service sent an invalid response")
+        case .unknownEngine(let id): String(localized: "Unknown voice engine: \(id)")
+        case .unexpectedOutput: String(localized: "The voice engine returned the wrong type of output")
+        case .timeout: String(localized: "The voice service timed out")
+        case .service(let message): String(localized: "Voice service error: \(message)")
+        case .transcriptMismatch: String(localized: "The cloud voice read something different from the text")
         }
     }
 }

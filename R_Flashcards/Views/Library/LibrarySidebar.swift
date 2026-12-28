@@ -92,8 +92,8 @@ struct LibrarySplit<Sidebar: View, Detail: View>: View {
                     .onEnded { _ in dragStart = nil }
             )
             .onTapGesture(count: 2) { storedWidth = 0 }
-            .help("拖动调整宽度；双击恢复为刚好放下单词的宽度")
-            .accessibilityLabel("调整词条列表宽度")
+            .help("Drag to resize. Double-click to fit the words")
+            .accessibilityLabel("Resize the entry list")
     }
 }
 #endif

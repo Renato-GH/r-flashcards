@@ -16,7 +16,7 @@ struct SettingsView: View {
                 GenerationSettingsSection()
                 VoiceSettingsSection()
                 // 不常用的项目默认折叠，标题行右侧显示摘要
-                Section(appHeader: "更多") {
+                Section(appHeader: "More") {
                     SyncSettingsGroup()
                     HelpGroup()
                     AboutGroup()
@@ -27,7 +27,7 @@ struct SettingsView: View {
             .scrollDismissesKeyboard(.interactively)
             // 设置中的信息可选择复制
             .textSelection(.enabled)
-            .navigationTitle("设置")
+            .navigationTitle("Settings")
         }
     }
 }
@@ -40,9 +40,9 @@ private struct DisplaySettingsSection: View {
     var body: some View {
         @Bindable var settings = services.settings
         Section {
-            LabeledContent("字号") {
+            LabeledContent("Text Size") {
                 HStack {
-                    TextField("字号", value: $settings.fontSize, format: .number.precision(.fractionLength(0)))
+                    TextField("Text Size", value: $settings.fontSize, format: .number.precision(.fractionLength(0)))
                         .labelsHidden()
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: AppConfig.Layout.numberFieldWidth)
@@ -50,14 +50,14 @@ private struct DisplaySettingsSection: View {
                         .keyboardType(.numberPad)
                         #endif
                     Text("pt").foregroundStyle(.secondary)
-                    Stepper("字号", value: $settings.fontSize, in: AppConfig.Display.fontSizeRange, step: AppConfig.Display.fontSizeStep)
+                    Stepper("Text Size", value: $settings.fontSize, in: AppConfig.Display.fontSizeRange, step: AppConfig.Display.fontSizeStep)
                         .labelsHidden()
                 }
             }
-            Button("恢复默认字号") { settings.resetFontSize() }
+            Button("Restore Default Text Size") { settings.resetFontSize() }
                 .disabled(settings.fontSize == AppConfig.Display.defaultFontSize)
         } header: {
-            Text("显示").sectionHeaderFont()
+            Text("Display").sectionHeaderFont()
         } footer: {
             Text(footer).sectionFooterFont()
         }
@@ -66,9 +66,9 @@ private struct DisplaySettingsSection: View {
     private var footer: String {
         let range = "\(Int(AppConfig.Display.minimumFontSize))–\(Int(AppConfig.Display.maximumFontSize)) pt"
         #if os(macOS)
-        return "范围 \(range)，可直接输入数值；也可用 ⌘+ / ⌘- 调整，⌘0 恢复默认。"
+        return String(localized: "Range: \(range). Type a number, or press ⌘+ / ⌘- to adjust it and ⌘0 to reset it.")
         #else
-        return "范围 \(range)，可直接输入数值。"
+        return String(localized: "Range: \(range). You can type a number.")
         #endif
     }
 }
@@ -81,8 +81,8 @@ private struct GenerationSettingsSection: View {
     var body: some View {
         @Bindable var settings = services.settings
         Section {
-            AppPicker("默认语言", selection: $settings.defaultLanguage, current: settings.defaultLanguage?.displayName ?? "自动") {
-                Text("自动").tag(Language?.none)
+            AppPicker("Default Language", selection: $settings.defaultLanguage, current: settings.defaultLanguage?.displayName ?? String(localized: "Automatic")) {
+                Text("Automatic").tag(Language?.none)
                 ForEach(Language.allCases) { Text($0.displayName).tag(Language?.some($0)) }
             }
             ForEach($settings.providers) { $provider in
@@ -93,9 +93,9 @@ private struct GenerationSettingsSection: View {
                 }
             }
         } header: {
-            Text("生成").sectionHeaderFont()
+            Text("Generation").sectionHeaderFont()
         } footer: {
-            Text("按顺序使用：第一个启用的为主提供方，失败时依次切换。密钥只保存在钥匙串中。").sectionFooterFont()
+            Text("Providers are used in order: the first one turned on is the main one, and the next takes over if it fails. Keys are stored only in the keychain.").sectionFooterFont()
         }
     }
 
@@ -120,22 +120,22 @@ private struct ProviderRow: View {
             // 提供方必须有 Base URL：清空时保留原值
             TextField("Base URL", text: Binding(url: Binding(get: { provider.baseURL },
                                                               set: { if let url = $0 { provider.baseURL = url } })))
-            TextField("模型", text: $provider.model)
-            TextField("推理强度（留空则不发送）", text: Binding(nonBlank: $provider.reasoningEffort))
+            TextField("Model", text: $provider.model)
+            TextField("Reasoning Effort (leave empty to omit)", text: Binding(nonBlank: $provider.reasoningEffort))
             SecretField(title: "API Key", account: provider.keychainAccount)
         } label: {
             HStack {
                 Toggle(isOn: $provider.enabled) {
                     VStack(alignment: .leading) {
                         Text(provider.displayName)
-                        Text(isReserved ? "\(provider.model)（预留，暂未接入）" : provider.model)
+                        Text(isReserved ? String(localized: "\(provider.model) (reserved, not available yet)") : provider.model)
                             .appFont(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .disabled(isReserved)
-                if isPrimary { Text("主").appFont(.caption).foregroundStyle(.tint) }
+                if isPrimary { Text("Main").appFont(.caption).foregroundStyle(.tint) }
                 if canMoveUp {
-                    Button("上移", systemImage: "arrow.up", action: moveUp).labelStyle(.iconOnly).buttonStyle(.borderless)
+                    Button("Move Up", systemImage: "arrow.up", action: moveUp).labelStyle(.iconOnly).buttonStyle(.borderless)
                 }
             }
         }
@@ -153,16 +153,16 @@ struct SecretField: View {
 
     var body: some View {
         HStack {
-            SecureField(isSet ? "\(title)（已设置）" : title, text: $value)
+            SecureField(isSet ? String(localized: "\(title) (saved)") : title, text: $value)
                 .onSubmit(save)
-            Button("保存", action: save).disabled(value.isBlank)
+            Button("Save", action: save).disabled(value.isBlank)
             if isSet {
-                Button("清除", role: .destructive) {
+                Button("Clear", role: .destructive) {
                     do {
                         try services.secrets.delete(account: account)
                         message = nil
                     } catch {
-                        message = "清除失败：\(error.localizedDescription)"
+                        message = String(localized: "Couldn’t clear: \(error.localizedDescription)")
                     }
                     refresh()
                 }
@@ -177,7 +177,7 @@ struct SecretField: View {
             isSet = try services.secrets.read(account: account) != nil
         } catch {
             isSet = false
-            message = "无法读取钥匙串：\(error.localizedDescription)"
+            message = String(localized: "Couldn’t read the keychain: \(error.localizedDescription)")
         }
     }
 
@@ -189,7 +189,7 @@ struct SecretField: View {
             value = ""
             message = nil
         } catch {
-            message = "保存失败：\(error.localizedDescription)"
+            message = String(localized: "Save failed: \(error.localizedDescription)")
         }
         refresh()
     }
@@ -208,13 +208,13 @@ private struct VoiceSettingsSection: View {
                 VoiceProfileEditor(language: language)
             }
             SecretField(title: "StepFun API Key", account: AppConfig.Speech.StepFun.keychainAccount)
-            AppDisclosureGroup("StepFun 自定义音色") {
+            AppDisclosureGroup("Custom StepFun Voices") {
                 // macOS 的 Form 没有滑动删除：每行一个显式删除按钮
                 ForEach(settings.stepFunVoiceCandidates, id: \.self) { id in
                     HStack {
                         Text(id).appFont(.callout, design: .monospaced)
                         Spacer()
-                        Button("删除 \(id)", systemImage: "minus.circle", role: .destructive) {
+                        Button("Delete \(id)", systemImage: "minus.circle", role: .destructive) {
                             settings.stepFunVoiceCandidates.removeAll { $0 == id }
                         }
                         .labelStyle(.iconOnly)
@@ -222,8 +222,8 @@ private struct VoiceSettingsSection: View {
                     }
                 }
                 HStack {
-                    TextField("新增音色 ID", text: $newCandidate)
-                    Button("添加") {
+                    TextField("New Voice ID", text: $newCandidate)
+                    Button("Add") {
                         let id = newCandidate.trimmingCharacters(in: .whitespaces)
                         if !id.isEmpty, !settings.stepFunVoiceCandidates.contains(id) { settings.stepFunVoiceCandidates.append(id) }
                         newCandidate = ""
@@ -232,9 +232,9 @@ private struct VoiceSettingsSection: View {
                 }
             }
         } header: {
-            Text("语音").sectionHeaderFont()
+            Text("Voices").sectionHeaderFont()
         } footer: {
-            Text("云端合成失败时自动改用系统语音。Personal Voice 只支持英语。").sectionFooterFont()
+            Text("If a cloud voice fails, the system voice is used instead. Personal Voice works in English only.").sectionFooterFont()
         }
     }
 }
@@ -255,43 +255,43 @@ private struct VoiceProfileEditor: View {
 
     var body: some View {
         AppDisclosureGroup {
-            AppPicker("引擎", selection: Binding(get: { VoiceVendor(profile.wrappedValue) }, set: { setVendor($0) }), current: VoiceVendor(profile.wrappedValue).title) {
+            AppPicker("Engine", selection: Binding(get: { VoiceVendor(profile.wrappedValue) }, set: { setVendor($0) }), current: VoiceVendor(profile.wrappedValue).title) {
                 ForEach(VoiceVendor.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             switch VoiceVendor(profile.wrappedValue) {
             case .system:
                 SystemVoicePicker(language: language, voiceID: profile.voiceID)
             case .stepFun:
-                AppPicker("候选音色", selection: profile.voiceID, current: profile.wrappedValue.voiceID) {
+                AppPicker("Available Voices", selection: profile.voiceID, current: profile.wrappedValue.voiceID) {
                     let custom = services.settings.stepFunVoiceCandidates.filter { !AppConfig.Speech.StepFun.presetVoiceIDs.contains($0) }
-                    Section("自定义") {
+                    Section("Custom") {
                         ForEach(custom, id: \.self) { Text($0).tag($0) }
                     }
-                    Section("套餐音色") {
+                    Section("Included in Plan") {
                         ForEach(AppConfig.Speech.StepFun.presetVoiceIDs, id: \.self) { Text($0).tag($0) }
                     }
                     if !(custom + AppConfig.Speech.StepFun.presetVoiceIDs).contains(profile.wrappedValue.voiceID) {
                         Text(profile.wrappedValue.voiceID).tag(profile.wrappedValue.voiceID)
                     }
                 }
-                TextField("音色 ID", text: profile.voiceID)
+                TextField("Voice ID", text: profile.voiceID)
                 httpFields
             case .openAIRealtime:
-                AppPicker("音色", selection: profile.voiceID, current: profile.wrappedValue.voiceID) {
+                AppPicker("Voice", selection: profile.voiceID, current: profile.wrappedValue.voiceID) {
                     ForEach(AppConfig.Speech.Realtime.voiceIDs, id: \.self) { Text($0).tag($0) }
                     if !AppConfig.Speech.Realtime.voiceIDs.contains(profile.wrappedValue.voiceID) {
                         Text(profile.wrappedValue.voiceID).tag(profile.wrappedValue.voiceID)
                     }
                 }
-                TextField("音色 ID", text: profile.voiceID)
+                TextField("Voice ID", text: profile.voiceID)
                 httpFields
-                Text("使用「生成」中 OpenAI 的 API Key").appFont(.caption).foregroundStyle(.secondary)
+                Text("Uses the OpenAI API key from “Generation”").appFont(.caption).foregroundStyle(.secondary)
             }
-            Button(previewing ? "试听中…" : "试听", action: startPreview)
+            Button(previewing ? "Previewing…" : "Preview", action: startPreview)
                 .disabled(previewing)
             if let previewMessage { Text(previewMessage).appFont(.caption).foregroundStyle(Color.warningText) }
         } label: {
-            LabeledContent(language.displayName, value: VoiceVendor(profile.wrappedValue) == .system ? "系统语音" : "\(VoiceVendor(profile.wrappedValue).title) · \(profile.wrappedValue.voiceID)")
+            LabeledContent(language.displayName, value: VoiceVendor(profile.wrappedValue) == .system ? String(localized: "System Voice") : "\(VoiceVendor(profile.wrappedValue).title) · \(profile.wrappedValue.voiceID)")
         }
         // 换引擎 / 音色 / 模型后，旧的回退原因对新配置没有意义：清掉提示，并停掉还在进行的试听
         .onChange(of: profile.wrappedValue) { _, _ in cancelPreview() }
@@ -321,7 +321,7 @@ private struct VoiceProfileEditor: View {
     }
 
     @ViewBuilder private var httpFields: some View {
-        TextField("模型", text: Binding(nonBlank: profile.model))
+        TextField("Model", text: Binding(nonBlank: profile.model))
         TextField("Base URL", text: Binding(url: profile.baseURL))
     }
 
@@ -355,7 +355,7 @@ enum VoiceVendor: CaseIterable {
 
     var title: String {
         switch self {
-        case .system: "系统"
+        case .system: String(localized: "System")
         case .stepFun: "StepFun"
         case .openAIRealtime: "OpenAI Realtime"
         }
@@ -375,67 +375,67 @@ private struct SyncSettingsGroup: View {
 
     var body: some View {
         AppDisclosureGroup {
-            LabeledContent("文件夹") {
+            LabeledContent("Folder") {
                 switch services.sync.folderStatus {
-                case .notConfigured: Text("未设置").foregroundStyle(.secondary)
+                case .notConfigured: Text("Not set").foregroundStyle(.secondary)
                 case .available(let url): Text(url.lastPathComponent)
                 case .unavailable(let reason): Text(reason).foregroundStyle(Color.dangerText)
                 }
             }
             if let last = services.sync.lastSyncAt {
-                LabeledContent("最后同步") { Text(last, format: .relative(presentation: .named)) }
+                LabeledContent("Last Synced") { Text(last, format: .relative(presentation: .named)) }
             }
             // 每个按钮各挂自己的 fileImporter / fileExporter：同一视图上的多个同类修饰符只有一个会生效
-            Button("选择同步文件夹…") { pickingFolder = true }
+            Button("Choose Sync Folder…") { pickingFolder = true }
                 .fileImporter(isPresented: $pickingFolder, allowedContentTypes: [.folder]) { result in
                     switch result {
                     case .success(let url):
                         do {
                             try services.sync.chooseFolder(url)
                             Task { await services.sync.syncNow() }
-                        } catch { message = "无法使用该文件夹：\(error.localizedDescription)" }
+                        } catch { message = String(localized: "Can’t use this folder: \(error.localizedDescription)") }
                     case .failure(let error): message = error.localizedDescription
                     }
                 }
-            Button(syncing ? "同步中…" : "立即同步") {
+            Button(syncing ? "Syncing…" : "Sync Now") {
                 syncing = true
                 Task { await services.sync.syncNow(); syncing = false }
             }
             .disabled(syncing)
-            Button("导出 JSON…") {
+            Button("Export JSON…") {
                 do {
                     exportDocument = JSONExportDocument(data: try services.sync.exportJSON())
                     exporting = true
-                } catch { message = "导出失败：\(error.localizedDescription)" }
+                } catch { message = String(localized: "Export failed: \(error.localizedDescription)") }
             }
             .fileExporter(isPresented: $exporting, document: exportDocument, contentType: .json,
                           defaultFilename: "r-flashcards-\(Date.now.formatted(.iso8601.year().month().day()))") { result in
-                if case .failure(let error) = result { message = "导出失败：\(error.localizedDescription)" }
+                if case .failure(let error) = result { message = String(localized: "Export failed: \(error.localizedDescription)") }
             }
-            Button("导入 JSON…") { importing = true }
+            Button("Import JSON…") { importing = true }
                 .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
                     guard case .success(let url) = result else { return }
                     let scoped = url.startAccessingSecurityScopedResource()
                     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                     do {
                         let summary = try services.sync.importJSON(try Data(contentsOf: url))
-                        message = "已导入 \(summary.entries) 个词条、\(summary.reviewLogs) 条复习记录"
-                    } catch { message = "导入失败：\(error.localizedDescription)" }
+                        message = String(localized: "Import finished. Entries: \(summary.entries). Reviews: \(summary.reviewLogs)")
+                    } catch { message = String(localized: "Import failed: \(error.localizedDescription)") }
                 }
             if let engine = services.sync as? FolderSyncEngine {
                 if let error = engine.lastError {
                     Text(error).appFont(.caption).foregroundStyle(Color.dangerText)
                 }
                 if engine.lastBlockedFileCount > 0 {
-                    Text("\(engine.lastBlockedFileCount) 个同步文件含有更新版本 R-Flashcards 写出的记录，升级本机后会从停下的位置继续读取。")
+                    Text("\(engine.lastBlockedFileCount) sync files have records written by a newer version of R-Flashcards. Update this device and it will continue from where it stopped.")
                         .appFont(.caption).foregroundStyle(Color.warningText)
                 }
             }
             if let message { Text(message).appFont(.caption).foregroundStyle(.secondary) }
-            Text("在每台设备上选择 iCloud Drive 中的同一个文件夹。导出文件不包含任何密钥。")
+            Text("Choose the same iCloud Drive folder on each device. Exported files contain no keys.")
                 .sectionFooterFont().foregroundStyle(.secondary)
         } label: {
-            MoreGroupLabel(title: "同步与数据") { summary }
+            MoreGroupLabel(title: "Sync and Data") { summary }
         }
     }
 
@@ -443,16 +443,16 @@ private struct SyncSettingsGroup: View {
     @ViewBuilder private var summary: some View {
         switch services.sync.folderStatus {
         case .notConfigured:
-            Text("未设置")
+            Text("Not set")
         case .unavailable:
-            Label("不可用", systemImage: "exclamationmark.triangle").foregroundStyle(Color.dangerText)
+            Label("Unavailable", systemImage: "exclamationmark.triangle").foregroundStyle(Color.dangerText)
         case .available:
             HStack(spacing: AppConfig.Layout.inlineSpacing) {
                 Circle().fill(Color.appAccent).frame(width: AppConfig.Layout.statusDotSize, height: AppConfig.Layout.statusDotSize)
                 if let last = services.sync.lastSyncAt {
                     Text(last, format: .relative(presentation: .named))
                 } else {
-                    Text("已连接")
+                    Text("Connected")
                 }
             }
         }
@@ -461,7 +461,7 @@ private struct SyncSettingsGroup: View {
 
 /// 「更多」中可折叠分组的标题：左侧名称，右侧摘要
 private struct MoreGroupLabel<Summary: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @ViewBuilder let summary: () -> Summary
 
     var body: some View {
@@ -496,28 +496,28 @@ private struct HelpGroup: View {
                 LabeledContent(action) { Text(how).multilineTextAlignment(.trailing) }
             }
         } label: {
-            MoreGroupLabel(title: "操作说明") { Text("\(Self.items.count) 项") }
+            MoreGroupLabel(title: "How to Use") { Text("\(Self.items.count) items") }
         }
     }
 
     #if os(macOS)
     private static let items: [(String, String)] = [
-        ("朗读", "点扬声器 1×；乌龟 0.5×"),
-        ("0.75× 等其他倍速", "在扬声器上右键"),
-        ("复习：开始 / 翻面 / 收起", "Space（开始页也可按 Return），Esc 收起"),
-        ("复习：评分", "翻面后按 1 / 2 / 3"),
-        ("复习：朗读", "P 1×，⇧P 0.5×"),
-        ("复习：撤销上一次评分", "⌘Z 或底栏左侧按钮"),
-        ("快速添加", "⌘N（新建窗口 ⇧⌘N）"),
-        ("字号", "⌘+ / ⌘- / ⌘0"),
+        (String(localized: "Read Aloud"), String(localized: "Speaker: 1×. Tortoise: 0.5×")),
+        (String(localized: "Other speeds, such as 0.75×"), String(localized: "Right-click the speaker")),
+        (String(localized: "Review: start / flip / hide"), String(localized: "Space (or Return on the start page), Esc to hide")),
+        (String(localized: "Review: rate"), String(localized: "1 / 2 / 3 after flipping")),
+        (String(localized: "Review: read aloud"), String(localized: "P 1×, ⇧P 0.5×")),
+        (String(localized: "Review: undo last rating"), String(localized: "⌘Z or the button at the left of the bottom bar")),
+        (String(localized: "Quick Add"), String(localized: "⌘N (new window: ⇧⌘N)")),
+        (String(localized: "Text Size"), "⌘+ / ⌘- / ⌘0"),
     ]
     #else
     private static let items: [(String, String)] = [
-        ("朗读", "点扬声器 1×；乌龟 0.5×"),
-        ("0.75× 等其他倍速", "长按扬声器"),
-        ("复习：翻面 / 收起", "点卡片"),
-        ("复习：撤销上一次评分 / 收起", "右上角按钮"),
-        ("收起键盘", "下拉列表"),
+        (String(localized: "Read Aloud"), String(localized: "Speaker: 1×. Tortoise: 0.5×")),
+        (String(localized: "Other speeds, such as 0.75×"), String(localized: "Touch and hold the speaker")),
+        (String(localized: "Review: flip / hide"), String(localized: "Tap the card")),
+        (String(localized: "Review: undo last rating / hide"), String(localized: "Buttons at the top right")),
+        (String(localized: "Hide the keyboard"), String(localized: "Drag the list down")),
     ]
     #endif
 }
@@ -527,11 +527,11 @@ private struct AboutGroup: View {
 
     var body: some View {
         AppDisclosureGroup {
-            LabeledContent("设备", value: services.settings.deviceName)
-            LabeledContent("设备 ID", value: services.settings.deviceID).textSelection(.enabled)
-            LabeledContent("版本", value: Self.appVersion)
+            LabeledContent("Device", value: services.settings.deviceName)
+            LabeledContent("Device ID", value: services.settings.deviceID).textSelection(.enabled)
+            LabeledContent("Version", value: Self.appVersion)
         } label: {
-            MoreGroupLabel(title: "本机") { Text(services.settings.deviceName).lineLimit(1) }
+            MoreGroupLabel(title: "This Device") { Text(services.settings.deviceName).lineLimit(1) }
         }
     }
 

@@ -26,7 +26,7 @@ struct SpeakButton: View {
     var body: some View {
         HStack(spacing: AppConfig.Layout.stackSpacing) {
             Button { toggle(.normal) } label: {
-                Label("朗读", systemImage: playingSpeed == .normal ? "speaker.wave.2.fill" : "speaker.wave.2")
+                Label("Read Aloud", systemImage: playingSpeed == .normal ? "speaker.wave.2.fill" : "speaker.wave.2")
             }
             .symbolEffect(.variableColor.iterative, isActive: playingSpeed == .normal)
             .buttonStyle(SpeakIconButtonStyle(prominent: prominent))
@@ -39,11 +39,11 @@ struct SpeakButton: View {
 
             if showsSlowButton {
                 Button { toggle(SpeechConfig.slowSpeed) } label: {
-                    Label("慢速朗读", systemImage: "tortoise")
+                    Label("Read Slowly", systemImage: "tortoise")
                 }
                 .symbolEffect(.pulse, isActive: playingSpeed == SpeechConfig.slowSpeed)
                 .buttonStyle(SpeakIconButtonStyle(prominent: false))
-                .help("慢速朗读 \(Self.title(for: SpeechConfig.slowSpeed))")
+                .help("Read slowly \(Self.title(for: SpeechConfig.slowSpeed))")
             }
 
             if let fallbackReason {
@@ -95,9 +95,9 @@ struct SpeakButton: View {
     }
 
     #if os(macOS)
-    private static let speakHelp = "朗读 1×；右键可选 0.75× / 0.5×"
+    private static let speakHelp = String(localized: "Read at 1×. Right-click for 0.75× or 0.5×")
     #else
-    private static let speakHelp = "朗读 1×；长按可选 0.75× / 0.5×"
+    private static let speakHelp = String(localized: "Read at 1×. Touch and hold for 0.75× or 0.5×")
     #endif
 
     private static func title(for speed: PlaybackSpeed) -> String {

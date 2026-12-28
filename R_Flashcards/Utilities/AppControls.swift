@@ -40,13 +40,13 @@ private extension Color {
 
 /// 下拉选择：macOS 用 Menu + 自定义按钮样式显示当前值（字号可调），iOS 用系统 Picker
 struct AppPicker<Value: Hashable, Options: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @Binding var selection: Value
     /// 当前选中项的显示文字
     let current: String
     @ViewBuilder let options: () -> Options
 
-    init(_ title: String, selection: Binding<Value>, current: String, @ViewBuilder options: @escaping () -> Options) {
+    init(_ title: LocalizedStringKey, selection: Binding<Value>, current: String, @ViewBuilder options: @escaping () -> Options) {
         self.title = title
         self._selection = selection
         self.current = current
@@ -102,7 +102,7 @@ struct AppDisclosureGroup<Label: View, Content: View>: View {
 }
 
 extension AppDisclosureGroup where Label == Text {
-    init(_ title: String, @ViewBuilder content: @escaping () -> Content) {
+    init(_ title: LocalizedStringKey, @ViewBuilder content: @escaping () -> Content) {
         self.init(content: content) { Text(title) }
     }
 }
@@ -121,7 +121,7 @@ extension View {
     /// 屏幕根视图统一调用：正文字号 + macOS 控件尺寸与按钮样式
     func appScreen() -> some View {
         // 品牌强调色：macOS 的 AccentColor 会被系统强调色覆盖，这里显式指定
-        // 界面文字是中文：日期、相对时间也按中文格式化，不跟随系统语言
+        // 日期、相对时间跟随界面语言，不跟随系统语言
         appFont(.body).appControlSize().tint(Color.appAccent)
             .environment(\.locale, AppConfig.Display.locale)
             #if os(macOS)
@@ -132,9 +132,9 @@ extension View {
 
 /// 空状态（标题与说明随设置字号缩放：List 内容不继承环境字体）
 struct AppEmptyState: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
-    let description: String
+    let description: LocalizedStringKey
 
     var body: some View {
         ContentUnavailableView {

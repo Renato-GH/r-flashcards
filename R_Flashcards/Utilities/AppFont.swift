@@ -91,12 +91,12 @@ extension View {
 
 extension Section where Parent == AppSectionHeader, Content: View, Footer == EmptyView {
     /// 带文字标题的分区，标题字号随设置缩放
-    init(appHeader title: String, @ViewBuilder content: () -> Content) {
+    init(appHeader title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
         self.init(content: content, header: { AppSectionHeader(title: title) })
     }
 }
 
 struct AppSectionHeader: View {
-    let title: String
+    let title: LocalizedStringKey
     var body: some View { Text(title).sectionHeaderFont() }
 }

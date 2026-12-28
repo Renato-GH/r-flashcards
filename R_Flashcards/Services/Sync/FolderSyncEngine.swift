@@ -167,7 +167,7 @@ final class FolderSyncEngine: SyncEngine {
                 folderStatus = .unavailable(String(describing: error))
             }
         } catch {
-            folderStatus = .unavailable("无法解析文件夹书签：\(error.localizedDescription)")
+            folderStatus = .unavailable(String(localized: "Couldn’t open the saved folder: \(error.localizedDescription)"))
             logger.error("书签解析失败：\(error.localizedDescription, privacy: .public)")
         }
     }

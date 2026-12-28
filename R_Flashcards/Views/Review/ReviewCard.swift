@@ -109,7 +109,7 @@ struct ReviewCard: View {
 
                 if !content.examples.isEmpty {
                     VStack(alignment: .leading, spacing: AppConfig.Layout.groupSpacing) {
-                        Text("例句").appFont(.caption).bold().foregroundStyle(.secondary)
+                        Text("Examples").appFont(.caption).bold().foregroundStyle(.secondary)
                         ForEach(Array(content.examples.enumerated()), id: \.offset) { _, example in
                             VStack(alignment: .leading, spacing: AppConfig.Layout.lineSpacing) {
                                 HStack(alignment: .firstTextBaseline, spacing: AppConfig.Layout.stackSpacing) {
@@ -131,7 +131,7 @@ struct ReviewCard: View {
                     Image(systemName: "quote.opening").foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: AppConfig.Layout.lineSpacing) {
                         Text(sentence)
-                        Text("原句").appFont(.caption).foregroundStyle(.secondary)
+                        Text("Original Sentence").appFont(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .padding(AppConfig.Layout.groupSpacing + AppConfig.Layout.stackSpacing)
@@ -172,8 +172,8 @@ private struct ReviewPronunciation: View {
                 Text(syllables).foregroundStyle(.secondary)
             }
             if pronunciation.source == .llm {
-                AppChip(text: "未校验", tone: .warning)
-                    .help("发音来自 AI 生成，尚未经词典核对")
+                AppChip(text: String(localized: "Unverified"), tone: .warning)
+                    .help("This pronunciation was written by AI and hasn’t been checked against a dictionary")
             }
         }
         .appFont(.callout)
@@ -202,12 +202,12 @@ private struct ReviewSpeakButton: View {
     var prominent = true
 
     var body: some View {
-        Button("朗读", systemImage: "speaker.wave.2") { speak(text, language, ReviewConfig.normalSpeed) }
+        Button("Read Aloud", systemImage: "speaker.wave.2") { speak(text, language, ReviewConfig.normalSpeed) }
             .buttonStyle(SpeakIconButtonStyle(prominent: prominent))
             // 图标随设置字号缩放
             .appFont(prominent ? .title3 : .body)
             .contextMenu {
-                Button("慢速朗读（\(ReviewConfig.slowSpeed.rawValue.formatted())×）") {
+                Button("Read Slowly (\(ReviewConfig.slowSpeed.rawValue.formatted())×)") {
                     speak(text, language, ReviewConfig.slowSpeed)
                 }
             }

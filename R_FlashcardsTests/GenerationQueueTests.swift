@@ -428,7 +428,7 @@ struct GenerationQueueTests {
         await h.queue.waitUntilIdle()
         #expect(e.language == .en)
         #expect(e.content == Fixtures.content())
-        #expect(e.generationError?.contains("语言") == true)
+        #expect(e.generationError?.contains(Language.it.displayName) == true)
         #expect(h.sync.events.isEmpty)
     }
 

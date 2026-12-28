@@ -67,20 +67,20 @@ struct AppCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("快速添加…") { quickAdd?() }
+            Button("Quick Add…") { quickAdd?() }
                 .keyboardShortcut("n", modifiers: .command)
                 .disabled(quickAdd == nil)
-            Button("新建窗口") { openWindow(id: AppConfig.mainWindowID) }
+            Button("New Window") { openWindow(id: AppConfig.mainWindowID) }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
         }
         CommandGroup(after: .toolbar) {
-            Button("放大字号") { settings.increaseFontSize() }
+            Button("Larger Text") { settings.increaseFontSize() }
                 .keyboardShortcut("+", modifiers: .command)
                 .disabled(!settings.canIncreaseFontSize)
-            Button("缩小字号") { settings.decreaseFontSize() }
+            Button("Smaller Text") { settings.decreaseFontSize() }
                 .keyboardShortcut("-", modifiers: .command)
                 .disabled(!settings.canDecreaseFontSize)
-            Button("默认字号") { settings.resetFontSize() }
+            Button("Default Text Size") { settings.resetFontSize() }
                 .keyboardShortcut("0", modifiers: .command)
             Divider()
         }
@@ -93,42 +93,42 @@ struct ReviewCommands: Commands {
     @FocusedValue(\.reviewActions) private var actions
 
     var body: some Commands {
-        CommandMenu("复习") {
+        CommandMenu("Review") {
             Button(flipTitle) { actions?.session.toggleFlip() }
                 .keyboardShortcut(.space, modifiers: [])
                 .disabled(actions?.session.current == nil)
-            Button("收起答案") { actions?.session.unflip() }
+            Button("Hide Answer") { actions?.session.unflip() }
                 .keyboardShortcut(.escape, modifiers: [])
                 .disabled(actions?.session.isFlipped != true)
             Divider()
-            rateButton("想不起来", .again, key: "1")
-            rateButton("有点模糊", .hard, key: "2")
-            rateButton("想起来了", .good, key: "3")
+            rateButton("Forgot", .again, key: "1")
+            rateButton("Hazy", .hard, key: "2")
+            rateButton("Remembered", .good, key: "3")
             Divider()
-            Button("朗读") { _ = actions?.speak(false) }
+            Button("Read Aloud") { _ = actions?.speak(false) }
                 .keyboardShortcut("p", modifiers: [])
                 .disabled(actions?.canSpeak != true)
-            Button("慢速朗读（0.5×）") { _ = actions?.speak(true) }
+            Button("Read Slowly (0.5×)") { _ = actions?.speak(true) }
                 .keyboardShortcut("p", modifiers: .shift)
                 .disabled(actions?.canSpeak != true)
             Divider()
-            Button("刷新") { actions?.session.reload() }
+            Button("Refresh") { actions?.session.reload() }
                 .keyboardShortcut("r", modifiers: .command)
                 .disabled(actions == nil)
             Divider()
             // ⌘Z 由复习页底栏的撤销按钮响应，这里不重复注册，避免与「编辑 › 撤销」抢同一个快捷键
-            Button("撤销上一次评分（⌘Z）") { actions?.session.undoLast() }
+            Button("Undo Last Rating (⌘Z)") { actions?.session.undoLast() }
                 .disabled(actions?.session.canUndo != true)
         }
     }
 
     private var flipTitle: String {
-        guard let session = actions?.session else { return "显示答案" }
-        if !session.isStarted { return "开始复习" }
-        return session.isFlipped ? "收起答案" : "显示答案"
+        guard let session = actions?.session else { return String(localized: "Show Answer") }
+        if !session.isStarted { return String(localized: "Start Review") }
+        return session.isFlipped ? String(localized: "Hide Answer") : String(localized: "Show Answer")
     }
 
-    private func rateButton(_ title: String, _ rating: Rating, key: KeyEquivalent) -> some View {
+    private func rateButton(_ title: LocalizedStringKey, _ rating: Rating, key: KeyEquivalent) -> some View {
         Button(title) { actions?.session.rate(rating) }
             .keyboardShortcut(key, modifiers: [])
             .disabled(actions?.session.canRate != true)
