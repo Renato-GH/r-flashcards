@@ -6,7 +6,11 @@ Spaced-repetition flashcards for Mac and iPhone, made for Chinese speakers learn
 
 It suits people who already have their own API key and are comfortable building an app in Xcode.
 
-<!-- Screenshot placeholder: library, card front with cloze, card back -->
+<p>
+  <img src="docs/images/library.png" alt="Library with an open entry" width="100%">
+  <img src="docs/images/card-front.png" alt="Card front with a cloze sentence" width="49%">
+  <img src="docs/images/card-back.png" alt="Card back with the answer" width="49%">
+</p>
 
 ## Features
 

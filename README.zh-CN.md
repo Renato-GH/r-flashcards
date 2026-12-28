@@ -6,7 +6,11 @@ Mac 和 iPhone 上的间隔复习单词卡，给学英语和意大利语的中�
 
 适合已经有自己的 API key、并且愿意用 Xcode 自己编译的人。
 
-<!-- 截图占位：词条库、挖空的卡片正面、卡片背面 -->
+<p>
+  <img src="docs/images/library.zh-CN.png" alt="词条库和词条详情" width="100%">
+  <img src="docs/images/card-front.zh-CN.png" alt="卡片正面：挖空的例句" width="49%">
+  <img src="docs/images/card-back.zh-CN.png" alt="卡片背面：答案和释义" width="49%">
+</p>
 
 ## 功能
 
