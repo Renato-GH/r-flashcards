@@ -33,8 +33,10 @@ final class AudioEngineFilePlayer: SpeechFilePlaying {
             MainActor.assumeIsolated { self?.stop() }
         })
         #if os(iOS)
-        observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
-            guard (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init) == .began else { return }
+        observers.append(center.addObserver(forName: AVAudioSession.didBecomeInactiveNotification, object: nil, queue: .main) { [weak self] note in
+            // 自己播完释放会话也会收到这个通知，只处理系统停用（来电、其他 App 抢占）
+            guard let context = note.userInfo?[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext,
+                  context.source == .system else { return }
             MainActor.assumeIsolated { self?.stop() }
         })
         #endif
@@ -51,26 +53,34 @@ final class AudioEngineFilePlayer: SpeechFilePlaying {
         stop()
         generation += 1
         let current = generation
-        engine.connect(playerNode, to: timePitch, format: buffer.format)
-        engine.connect(timePitch, to: engine.mainMixerNode, format: buffer.format)
+        try engine.connectNode(playerNode, to: timePitch, format: buffer.format)
+        try engine.connectNode(timePitch, to: engine.mainMixerNode, format: buffer.format)
         timePitch.rate = Float(speed.rawValue)
         timePitch.pitch = 0
         engine.prepare()
         try engine.start()
 
+        var startError: (any Error)?
         await withTaskCancellationHandler {
             await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
                 // 回调在音频线程上触发，闭包必须是非隔离的
                 playerNode.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { @Sendable _ in
                     continuation.resume()
                 }
-                playerNode.play()
+                do {
+                    try playerNode.playAudio()
+                } catch {
+                    // continuation 只能恢复一次：这里只停播放器，由上面的完成回调恢复
+                    startError = error
+                    playerNode.stop()
+                }
             }
         } onCancel: {
             Task { @MainActor in self.stop() }
         }
         if generation == current { stop() }
         try Task.checkCancellation()
+        if let startError { throw startError }
     }
 
     func stop() {
