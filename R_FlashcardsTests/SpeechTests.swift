@@ -335,6 +335,18 @@ struct HTTPSpeechEngineTests {
         #expect(try JSONDecoder().decode([Language: VoiceProfile].self, from: data) == settings.voiceProfiles)
     }
 
+    @Test func mistypedClaudeModelIsCorrected() throws {
+        let defaults = UserDefaults(suiteName: "speech.migration.\(UUID().uuidString)")!
+        var stored = AppConfig.LLM.presets
+        let index = try #require(stored.firstIndex { $0.id == "anthropic" })
+        stored[index].model = "claude-haiku-5.5"
+        defaults.set(try JSONEncoder().encode(stored), forKey: "llm.providers")
+
+        #expect(AppSettings(defaults: defaults).providers == AppConfig.LLM.presets)
+        let data = try #require(defaults.data(forKey: "llm.providers"))
+        #expect(try JSONDecoder().decode([LLMProviderConfig].self, from: data) == AppConfig.LLM.presets)
+    }
+
     /// StepFun 与系统语音的配置原样保留
     @Test func otherStoredProfilesAreUntouched() throws {
         let defaults = UserDefaults(suiteName: "speech.migration.\(UUID().uuidString)")!

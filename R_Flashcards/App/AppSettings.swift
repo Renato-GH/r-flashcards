@@ -43,7 +43,11 @@ final class AppSettings {
         defaultLanguage = defaults.string(forKey: Key.defaultLanguage).flatMap(Language.init(rawValue:))
         // 之后新增的预设提供方追加在末尾（已保存的提供方保持用户的设置与顺序）
         let storedProviders = Self.decode([LLMProviderConfig].self, defaults.data(forKey: Key.providers)) ?? []
-        providers = storedProviders + AppConfig.LLM.presets.filter { preset in !storedProviders.contains { $0.id == preset.id } }
+        let correctedProviders = Self.correctingMistypedModels(storedProviders)
+        providers = correctedProviders + AppConfig.LLM.presets.filter { preset in !correctedProviders.contains { $0.id == preset.id } }
+        if correctedProviders != storedProviders {
+            defaults.set(Self.encode(correctedProviders), forKey: Key.providers)
+        }
         let storedProfiles = Self.decode([Language: VoiceProfile].self, defaults.data(forKey: Key.voiceProfiles))
         let migratedProfiles = storedProfiles.map(Self.migratingRemovedOpenAITTS)
         voiceProfiles = migratedProfiles ?? defaultVoiceProfiles
@@ -108,6 +112,15 @@ final class AppSettings {
     /// StepFun 自定义音色候选（可增删；套餐音色见 AppConfig.Speech.StepFun.presetVoiceIDs）
     var stepFunVoiceCandidates: [String] {
         didSet { defaults.set(stepFunVoiceCandidates, forKey: Key.voiceCandidates) }
+    }
+
+    /// 旧版预设把 Claude 的模型 ID 写成了 `claude-haiku-5.5`（正确写法用连字符），保存过的设置在这里更正
+    private static func correctingMistypedModels(_ providers: [LLMProviderConfig]) -> [LLMProviderConfig] {
+        providers.map { provider in
+            var provider = provider
+            if provider.model == "claude-haiku-5.5" { provider.model = "claude-haiku-5-5" }
+            return provider
+        }
     }
 
     /// 旧版的「OpenAI TTS」选项已移除（HTTP 引擎 + OpenAI 密钥账号）：改用 OpenAI Realtime，它支持的音色保留，其余用默认音色。
