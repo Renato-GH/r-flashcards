@@ -48,7 +48,7 @@ nonisolated enum AppConfig {
             // 预留，暂不接入
             LLMProviderConfig(id: "anthropic", displayName: "Anthropic",
                               baseURL: URL(string: "https://api.anthropic.com/v1")!,
-                              model: "claude-haiku-5.5", reasoningEffort: nil,
+                              model: "claude-haiku-5-5", reasoningEffort: nil,
                               keychainAccount: "llm.anthropic", enabled: false),
         ]
     }
