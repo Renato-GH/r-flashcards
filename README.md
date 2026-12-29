@@ -94,7 +94,7 @@ Creating cards needs an OpenAI or DeepSeek key. Enter it in **Settings › Gener
 |---|---|---|---|
 | OpenAI | Cards (`gpt-6-luna`, first choice); optional voices | Settings › Generation | [Keys](https://platform.openai.com/api-keys) · [Pricing](https://developers.openai.com/api/docs/pricing) |
 | DeepSeek | Cards (`deepseek-flash`, backup) | Settings › Generation | [API docs](https://api-docs.deepseek.com/api/deepseek-api) · [Pricing](https://api-docs.deepseek.com/quick_start/pricing) |
-| StepFun | Optional voices (`stepaudio-2.5-tts`) | Settings › Voices | [Step Plan audio docs](https://platform.stepfun.ai/docs/en/step-plan/integrations/audio-api) · [Voices](https://platform.stepfun.ai/docs/en/guide/tts) |
+| StepFun | Optional voices (`stepaudio-2.5-tts`) | Settings › Voices | [Step Plan docs](https://platform.stepfun.ai/docs/en/step-plan/overview) · [Voices](https://platform.stepfun.ai/docs/en/guide/tts) |
 
 You can change the order, model and base URL of the card providers. If the first one fails, the app tries the next one that is enabled.
 

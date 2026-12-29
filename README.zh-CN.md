@@ -94,7 +94,7 @@ IOS_DEVICE_UDID='<你的 iPhone UDID>' ./build.sh ios   # 构建并安装到 iPh
 |---|---|---|---|
 | OpenAI | 生成词条（`gpt-6-luna`，首选）；可选的云端语音 | 设置 › 生成 | [创建 key](https://platform.openai.com/api-keys) · [价格](https://developers.openai.com/api/docs/pricing) |
 | DeepSeek | 生成词条（`deepseek-flash`，备用） | 设置 › 生成 | [API 文档](https://api-docs.deepseek.com/api/deepseek-api) · [价格](https://api-docs.deepseek.com/quick_start/pricing) |
-| StepFun | 可选的云端语音（`stepaudio-2.5-tts`） | 设置 › 语音 | [Step Plan 语音文档](https://platform.stepfun.ai/docs/en/step-plan/integrations/audio-api) · [音色列表](https://platform.stepfun.ai/docs/en/guide/tts) |
+| StepFun | 可选的云端语音（`stepaudio-2.5-tts`） | 设置 › 语音 | [Step Plan 文档](https://platform.stepfun.ai/docs/en/step-plan/overview) · [音色列表](https://platform.stepfun.ai/docs/en/guide/tts) |
 
 生成词条的服务商可以调整顺序、模型和 Base URL。第一个失败时，App 会改用下一个已启用的服务商。
 
