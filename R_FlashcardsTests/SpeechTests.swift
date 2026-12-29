@@ -290,7 +290,7 @@ struct HTTPSpeechEngineTests {
 @MainActor struct SpeechDefaultsTests {
     /// 新安装时不预设任何自定义音色，两种语言都用系统语音
     @Test func freshInstallUsesSystemVoices() {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "speech.defaults.\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: UserDefaults(suiteName: "speech.defaults.\(UUID().uuidString)")!, local: LocalDefaults())
         #expect(settings.stepFunVoiceCandidates.isEmpty)
         for language in Language.allCases {
             #expect(settings.voiceProfile(for: language).engineID == AppConfig.Speech.systemEngineID)
@@ -298,6 +298,27 @@ struct HTTPSpeechEngineTests {
     }
 
     /// 旧版保存的「OpenAI TTS」：改用 OpenAI Realtime 并保存；Realtime 没有的音色换成默认音色
+    @Test func localDefaultsApplyUntilChanged() throws {
+        let json = Data(#"""
+        {"voices": {"en": {"engineID": "http", "voiceID": "local-voice"}, "it": {"engineID": "realtime", "voiceID": "cedar"}},
+         "stepFunVoiceCandidates": ["local-voice"], "stepFunDefaultVoiceID": "local-voice", "hidesAIContentNotice": true}
+        """#.utf8)
+        let local = try JSONDecoder().decode(LocalDefaults.self, from: json)
+        let defaults = UserDefaults(suiteName: "speech.local.\(UUID().uuidString)")!
+        let settings = AppSettings(defaults: defaults, local: local)
+        #expect(settings.voiceProfile(for: .en) == VoiceProfile(engineID: AppConfig.Speech.httpEngineID, voiceID: "local-voice",
+                                                                model: AppConfig.Speech.StepFun.model, baseURL: AppConfig.Speech.StepFun.baseURL))
+        #expect(settings.voiceProfile(for: .it) == AppConfig.Speech.Realtime.profile(for: .it, voiceID: "cedar"))
+        #expect(settings.stepFunVoiceCandidates == ["local-voice"])
+        #expect(settings.defaultStepFunVoiceID == "local-voice")
+        // 用户改过之后以用户的为准
+        settings.voiceProfiles[.it] = VoiceProfile(engineID: AppConfig.Speech.systemEngineID, voiceID: "", model: nil, baseURL: nil)
+        settings.stepFunVoiceCandidates = []
+        let reloaded = AppSettings(defaults: defaults, local: local)
+        #expect(reloaded.voiceProfile(for: .it).engineID == AppConfig.Speech.systemEngineID)
+        #expect(reloaded.stepFunVoiceCandidates.isEmpty)
+    }
+
     @Test func storedOpenAITTSMigratesToRealtime() throws {
         let defaults = UserDefaults(suiteName: "speech.migration.\(UUID().uuidString)")!
         let old: (String) -> VoiceProfile = {

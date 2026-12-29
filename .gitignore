@@ -103,5 +103,9 @@ tmp/
 *.pem
 *.key
 
+# 自己的签名设置和默认值
+Local.xcconfig
+LocalDefaults.json
+
 # build.sh ios 使用的本机 iPhone UDID
 .build-device

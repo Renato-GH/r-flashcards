@@ -9,14 +9,14 @@
 import Foundation
 
 nonisolated enum AppConfig {
-    static let bundleID = "io.github.renato-gh.R-Flashcards"
+    static let bundleID = Bundle.main.bundleIdentifier ?? "R-Flashcards"
     /// 存储文件名（v2 数据格式）
     static let storeFileName = "RFlashcards-v2.store"
     /// 打不开的旧库另存后的文件名（UserDefaults key）；界面提示一次后清除
     static let storeSetAsideDefaultsKey = "store.setAsideBackup"
 
     enum Keychain {
-        static let service = "io.github.renato-gh.R-Flashcards"
+        static let service = LocalDefaults.shared.keychainService ?? "io.github.renato-gh.R-Flashcards"
     }
 
     // MARK: LLM
@@ -75,6 +75,7 @@ nonisolated enum AppConfig {
 
     /// 词条内容与朗读旁显示的说明
     static let aiContentNotice = String(localized: "AI-generated content and speech may contain mistakes")
+    static let showsAIContentNotice = LocalDefaults.shared.hidesAIContentNotice != true
 
     enum Speech {
         static let systemEngineID = "system"

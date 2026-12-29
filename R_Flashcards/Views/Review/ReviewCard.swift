@@ -89,7 +89,7 @@ struct ReviewCard: View {
                 if let p = content?.pronunciation {
                     ReviewPronunciation(pronunciation: p, language: entry.language)
                 }
-                if content != nil {
+                if content != nil, AppConfig.showsAIContentNotice {
                     Text(AppConfig.aiContentNotice).appFont(.caption).foregroundStyle(.secondary)
                 }
             }

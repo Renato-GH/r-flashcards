@@ -106,7 +106,7 @@ struct EntryDetailView: View {
                         }
                     }
                 .appFont(.subheadline).foregroundStyle(.secondary)
-                if content != nil {
+                if content != nil, AppConfig.showsAIContentNotice {
                     Text(AppConfig.aiContentNotice).appFont(.caption).foregroundStyle(.secondary)
                 }
             }

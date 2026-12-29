@@ -1,0 +1,5 @@
+// 签名和标识。用自己的值：在旁边新建 Local.xcconfig 覆盖，不用改工程文件。
+APP_BUNDLE_ID = io.github.renato-gh.R-Flashcards
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

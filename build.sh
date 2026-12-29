@@ -20,7 +20,8 @@ NC='\033[0m' # No Color
 PROJECT="R_Flashcards.xcodeproj"
 SCHEME="R_Flashcards"
 LOG_FILE="build_errors.log"
-BUNDLE_ID="io.github.renato-gh.R-Flashcards"
+# 标识写在 Config.xcconfig，Local.xcconfig 里的优先
+BUNDLE_ID=$(awk -F' *= *' '$1 == "APP_BUNDLE_ID" { id = $2 } END { print id }' Config.xcconfig $(ls Local.xcconfig 2>/dev/null))
 APP_NAME="R_Flashcards.app"
 MAC_INSTALL_PATH="/Applications/$APP_NAME"
 INSTALL_DERIVED_DATA="build/install"

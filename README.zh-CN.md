@@ -62,7 +62,13 @@ Mac 和 iPhone 上的间隔复习单词卡，给学英语和意大利语的中�
      -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
    ```
 
-2. 要运行 App，用 Xcode 打开 `R_Flashcards.xcodeproj`。在 **Signing & Capabilities** 里，给 `R_Flashcards` 和 `R_FlashcardsTests` 两个 target 选择你自己的 Team，并把两个 bundle ID 从 `io.github.renato-gh.…` 改成你自己的。
+2. 要运行 App，先在 `Config.xcconfig` 旁边新建 `Local.xcconfig`，写上你自己的 Team 和 bundle ID（Git 会忽略这个文件），再用 Xcode 打开 `R_Flashcards.xcodeproj`。
+
+   ```
+   DEVELOPMENT_TEAM = 你的 Team ID
+   APP_BUNDLE_ID = com.yourname.R-Flashcards
+   ```
+
 3. 选择 **My Mac** 或你的 iPhone，然后运行。
 
 设置好签名后，常用操作可以用 `build.sh`：

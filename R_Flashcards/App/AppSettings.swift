@@ -28,8 +28,12 @@ final class AppSettings {
         static let fontSize = "display.fontSize"
     }
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, local: LocalDefaults = .shared) {
         self.defaults = defaults
+        defaultVoiceProfiles = AppConfig.Speech.defaultProfiles.merging(
+            Language.allCases.compactMap { language in local.voiceProfile(for: language).map { (language, $0) } }
+        ) { _, localProfile in localProfile }
+        defaultStepFunVoiceID = local.stepFunDefaultVoiceID ?? AppConfig.Speech.StepFun.defaultVoiceID
         if let id = defaults.string(forKey: Key.deviceID) {
             deviceID = id
         } else {
@@ -42,12 +46,12 @@ final class AppSettings {
         providers = storedProviders + AppConfig.LLM.presets.filter { preset in !storedProviders.contains { $0.id == preset.id } }
         let storedProfiles = Self.decode([Language: VoiceProfile].self, defaults.data(forKey: Key.voiceProfiles))
         let migratedProfiles = storedProfiles.map(Self.migratingRemovedOpenAITTS)
-        voiceProfiles = migratedProfiles ?? AppConfig.Speech.defaultProfiles
+        voiceProfiles = migratedProfiles ?? defaultVoiceProfiles
         // init 中的赋值不触发 didSet，迁移结果在这里保存
         if let migratedProfiles, migratedProfiles != storedProfiles {
             defaults.set(Self.encode(migratedProfiles), forKey: Key.voiceProfiles)
         }
-        stepFunVoiceCandidates = defaults.stringArray(forKey: Key.voiceCandidates) ?? AppConfig.Speech.StepFun.candidateVoiceIDs
+        stepFunVoiceCandidates = defaults.stringArray(forKey: Key.voiceCandidates) ?? local.stepFunVoiceCandidates ?? AppConfig.Speech.StepFun.candidateVoiceIDs
         syncFolderBookmark = defaults.data(forKey: Key.syncBookmark)
         let storedFontSize = defaults.object(forKey: Key.fontSize) as? Double
         fontSize = Self.clampedFontSize(storedFontSize ?? AppConfig.Display.defaultFontSize)
@@ -92,6 +96,11 @@ final class AppSettings {
         didSet { defaults.set(Self.encode(providers), forKey: Key.providers) }
     }
 
+    /// 没改过语音设置时用的配置：AppConfig 的默认值，LocalDefaults 里写了的优先
+    @ObservationIgnored private let defaultVoiceProfiles: [Language: VoiceProfile]
+    /// 切换到 StepFun 时先选中的音色
+    @ObservationIgnored let defaultStepFunVoiceID: String
+
     var voiceProfiles: [Language: VoiceProfile] {
         didSet { defaults.set(Self.encode(voiceProfiles), forKey: Key.voiceProfiles) }
     }
@@ -121,7 +130,7 @@ final class AppSettings {
     var enabledProviders: [LLMProviderConfig] { providers.filter(\.enabled) }
 
     func voiceProfile(for language: Language) -> VoiceProfile {
-        voiceProfiles[language] ?? AppConfig.Speech.defaultProfiles[language]!
+        voiceProfiles[language] ?? defaultVoiceProfiles[language]!
     }
 
     /// 只取一次：`Host.current()` 可能做主机名解析，不适合在视图 body 中反复调用

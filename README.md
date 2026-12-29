@@ -62,7 +62,13 @@ It suits people who already have their own API key and are comfortable building 
      -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
    ```
 
-2. To run the app, open `R_Flashcards.xcodeproj` in Xcode. In **Signing & Capabilities**, choose your own team for the `R_Flashcards` and `R_FlashcardsTests` targets, and change both bundle identifiers from `io.github.renato-gh.…` to your own.
+2. To run the app, create `Local.xcconfig` next to `Config.xcconfig` with your own team and bundle ID. Git ignores this file. Then open `R_Flashcards.xcodeproj` in Xcode.
+
+   ```
+   DEVELOPMENT_TEAM = YOUR_TEAM_ID
+   APP_BUNDLE_ID = com.yourname.R-Flashcards
+   ```
+
 3. Select **My Mac** or your iPhone and run.
 
 After signing is set up, `build.sh` wraps the common tasks:

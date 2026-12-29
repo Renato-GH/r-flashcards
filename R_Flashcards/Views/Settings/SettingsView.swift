@@ -330,7 +330,7 @@ private struct VoiceProfileEditor: View {
         case .system:
             profile.wrappedValue = VoiceProfile(engineID: AppConfig.Speech.systemEngineID, voiceID: "", model: nil, baseURL: nil)
         case .stepFun:
-            profile.wrappedValue = VoiceProfile(engineID: AppConfig.Speech.httpEngineID, voiceID: AppConfig.Speech.StepFun.defaultVoiceID,
+            profile.wrappedValue = VoiceProfile(engineID: AppConfig.Speech.httpEngineID, voiceID: services.settings.defaultStepFunVoiceID,
                                                 model: AppConfig.Speech.StepFun.model, baseURL: AppConfig.Speech.StepFun.baseURL)
         case .openAIRealtime:
             profile.wrappedValue = AppConfig.Speech.Realtime.profile(for: language)

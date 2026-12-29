@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 110;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -21,6 +21,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		9FC0F1602FF0000000000001 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		9F7A8BE22F23792E0015F318 /* R_Flashcards.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = R_Flashcards.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9F7A8C012F23792E0015F318 /* R_FlashcardsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = R_FlashcardsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -54,18 +55,14 @@
 /* Begin PBXFrameworksBuildPhase section */
 		9F7A8BDF2F23792E0015F318 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 				9F7A8C132F23792E0015F318 /* FSRS in Frameworks */,
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		9F7A8C032F23792E0015F318 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
@@ -73,6 +70,7 @@
 		9F7A8BD92F23792E0015F318 = {
 			isa = PBXGroup;
 			children = (
+				9FC0F1602FF0000000000001 /* Config.xcconfig */,
 				9F7A8BE42F23792E0015F318 /* R_Flashcards */,
 				9F7A8C002F23792E0015F318 /* R_FlashcardsTests */,
 				9F7A8BE32F23792E0015F318 /* Products */,
@@ -101,8 +99,6 @@
 			);
 			buildRules = (
 			);
-			dependencies = (
-			);
 			fileSystemSynchronizedGroups = (
 				9F7A8BE42F23792E0015F318 /* R_Flashcards */,
 			);
@@ -130,8 +126,6 @@
 				9F7A8C002F23792E0015F318 /* R_FlashcardsTests */,
 			);
 			name = R_FlashcardsTests;
-			packageProductDependencies = (
-			);
 			productName = R_FlashcardsTests;
 			productReference = 9F7A8C012F23792E0015F318 /* R_FlashcardsTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -144,7 +138,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2620;
-				LastUpgradeCheck = 2620;
+				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					9F7A8BE12F23792E0015F318 = {
 						CreatedOnToolsVersion = 26.2;
@@ -168,7 +162,7 @@
 			packageReferences = (
 				9F7A8C112F23792E0015F318 /* XCRemoteSwiftPackageReference "swift-fsrs" */,
 			);
-			preferredProjectObjectVersion = 77;
+			preferredProjectObjectVersion = 110;
 			productRefGroup = 9F7A8BE32F23792E0015F318 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -182,27 +176,21 @@
 /* Begin PBXResourcesBuildPhase section */
 		9F7A8BE02F23792E0015F318 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		9F7A8BDE2F23792E0015F318 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		9F7A8C022F23792E0015F318 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
@@ -215,11 +203,13 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		9F7A8BED2F23792F0015F318 /* Debug */ = {
+		9F7A8BED2F23792F0015F318 /* Debug configuration for PBXProject "R_Flashcards" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9FC0F1602FF0000000000001 /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -249,8 +239,8 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -274,16 +264,19 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
 		};
-		9F7A8BEE2F23792F0015F318 /* Release */ = {
+		9F7A8BEE2F23792F0015F318 /* Release configuration for PBXProject "R_Flashcards" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9FC0F1602FF0000000000001 /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -313,8 +306,8 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -331,11 +324,12 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 			};
 			name = Release;
 		};
-		9F7A8BF02F23792F0015F318 /* Debug */ = {
+		9F7A8BF02F23792F0015F318 /* Debug configuration for PBXNativeTarget "R_Flashcards" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -344,7 +338,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEAD_CODE_STRIPPING = YES;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -359,7 +353,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "io.github.renato-gh.R-Flashcards";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -373,7 +367,7 @@
 			};
 			name = Debug;
 		};
-		9F7A8BF12F23792F0015F318 /* Release */ = {
+		9F7A8BF12F23792F0015F318 /* Release configuration for PBXNativeTarget "R_Flashcards" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -382,7 +376,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEAD_CODE_STRIPPING = YES;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -397,7 +391,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "io.github.renato-gh.R-Flashcards";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -411,17 +405,17 @@
 			};
 			name = Release;
 		};
-		9F7A8C072F23792E0015F318 /* Debug */ = {
+		9F7A8C072F23792E0015F318 /* Debug configuration for PBXNativeTarget "R_FlashcardsTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "io.github.renato-gh.R-FlashcardsTests";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)Tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -431,17 +425,17 @@
 			};
 			name = Debug;
 		};
-		9F7A8C082F23792E0015F318 /* Release */ = {
+		9F7A8C082F23792E0015F318 /* Release configuration for PBXNativeTarget "R_FlashcardsTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "io.github.renato-gh.R-FlashcardsTests";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)Tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -457,28 +451,25 @@
 		9F7A8BDD2F23792E0015F318 /* Build configuration list for PBXProject "R_Flashcards" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				9F7A8BED2F23792F0015F318 /* Debug */,
-				9F7A8BEE2F23792F0015F318 /* Release */,
+				9F7A8BED2F23792F0015F318 /* Debug configuration for PBXProject "R_Flashcards" */,
+				9F7A8BEE2F23792F0015F318 /* Release configuration for PBXProject "R_Flashcards" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		9F7A8BEF2F23792F0015F318 /* Build configuration list for PBXNativeTarget "R_Flashcards" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				9F7A8BF02F23792F0015F318 /* Debug */,
-				9F7A8BF12F23792F0015F318 /* Release */,
+				9F7A8BF02F23792F0015F318 /* Debug configuration for PBXNativeTarget "R_Flashcards" */,
+				9F7A8BF12F23792F0015F318 /* Release configuration for PBXNativeTarget "R_Flashcards" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		9F7A8C092F23792E0015F318 /* Build configuration list for PBXNativeTarget "R_FlashcardsTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				9F7A8C072F23792E0015F318 /* Debug */,
-				9F7A8C082F23792E0015F318 /* Release */,
+				9F7A8C072F23792E0015F318 /* Debug configuration for PBXNativeTarget "R_FlashcardsTests" */,
+				9F7A8C082F23792E0015F318 /* Release configuration for PBXNativeTarget "R_FlashcardsTests" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
