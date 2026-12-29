@@ -4,9 +4,9 @@ R-Flashcards is released under the [MIT License](LICENSE). It depends on the fol
 
 | Component | Version | License | Used for |
 |---|---|---|---|
-| [swift-fsrs](https://github.com/open-spaced-repetition/swift-fsrs) | commit `4fbaf20184d62f82a9f44f343337c61a2c5483e9` | MIT | FSRS-6 review scheduling |
+| [swift-fsrs](https://github.com/open-spaced-repetition/swift-fsrs) | 6.0.0 | MIT | FSRS-6 review scheduling |
 
-swift-fsrs is not included in this repository. Swift Package Manager downloads it at build time and it is linked into the built app. It declares no package dependencies of its own at this commit.
+swift-fsrs is not included in this repository. Swift Package Manager downloads it at build time and it is linked into the built app. It declares no package dependencies of its own at this version.
 
 The app also uses frameworks and dictionaries that ship with macOS and iOS. The system dictionaries are the property of their publishers; no dictionary content is included in this repository, and the dictionary-style text in the tests is made up.
 
